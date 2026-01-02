@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
-import 'package:suguna_student_app/core/routes/app_routes.dart';
+import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/modules/my_fiis/controllers/my_fiis_controller.dart';
 
 class MyFiisView extends GetView<MyFiisController> {
@@ -10,13 +10,8 @@ class MyFiisView extends GetView<MyFiisController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My FIIS'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.home),
-        ),
-      ),
+      backgroundColor: AppColors.background,
+      appBar: const AppAppBar(title: 'My FIIS'),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -56,4 +51,3 @@ class MyFiisView extends GetView<MyFiisController> {
     );
   }
 }
-

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
-import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_rich_text.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_circulars/controllers/my_circulars_controller.dart';
@@ -14,15 +13,7 @@ class MyCircularsView extends GetView<MyCircularsController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('My Circulars'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.textWhite,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.home),
-        ),
-      ),
+      appBar: const AppAppBar(title: 'My Circulars'),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());

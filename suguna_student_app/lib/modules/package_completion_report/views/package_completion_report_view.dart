@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
-import 'package:suguna_student_app/core/routes/app_routes.dart';
+import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/modules/package_completion_report/controllers/package_completion_report_controller.dart';
 
 class PackageCompletionReportView
@@ -11,15 +11,9 @@ class PackageCompletionReportView
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text('Package Completion Report'),
-        backgroundColor: const Color(0xFF4A148C),
-        foregroundColor: Colors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.home),
-        ),
+      backgroundColor: AppColors.background,
+      appBar: const AppAppBar(
+        title: 'Package Completion Report',
       ),
       body: Obx(() {
         if (controller.isLoading.value) {

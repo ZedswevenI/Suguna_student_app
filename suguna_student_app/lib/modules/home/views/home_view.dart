@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/modules/home/controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -8,8 +9,16 @@ class HomeView extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Suguna Student App'),
+      appBar: AppAppBar(
+        title: 'Suguna Student App',
+        showBackButton: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => controller.showLogoutDialog(context),
+            tooltip: 'Logout',
+          ),
+        ],
       ),
       body: GridView.count(
         crossAxisCount: 2,
@@ -91,7 +100,11 @@ class HomeView extends GetView<HomeController> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 48, color: Theme.of(context).colorScheme.primary),
+              Icon(
+                icon,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               const SizedBox(height: 12),
               Text(
                 title,
@@ -105,4 +118,3 @@ class HomeView extends GetView<HomeController> {
     );
   }
 }
-

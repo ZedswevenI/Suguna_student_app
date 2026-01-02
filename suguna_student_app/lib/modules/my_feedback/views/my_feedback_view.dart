@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
-import 'package:suguna_student_app/core/routes/app_routes.dart';
+import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/modules/my_feedback/controllers/my_feedback_controller.dart';
 
 class MyFeedbackView extends GetView<MyFeedbackController> {
@@ -10,13 +10,8 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Feedback'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.home),
-        ),
-      ),
+      backgroundColor: AppColors.background,
+      appBar: const AppAppBar(title: 'My Feedback'),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());

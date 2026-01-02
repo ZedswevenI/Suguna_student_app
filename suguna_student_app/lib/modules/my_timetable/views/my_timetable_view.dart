@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
-import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/modules/my_timetable/controllers/my_timetable_controller.dart';
 
 class MyTimetableView extends GetView<MyTimetableController> {
@@ -12,15 +11,7 @@ class MyTimetableView extends GetView<MyTimetableController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('My Timetable'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.textWhite,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.home),
-        ),
-      ),
+      appBar: const AppAppBar(title: 'My Timetable'),
       body: Obx(() {
         if (controller.isLoading.value && controller.timetableData.isEmpty) {
           return const Center(child: CircularProgressIndicator());
