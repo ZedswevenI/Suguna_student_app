@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_timetable/controllers/my_timetable_controller.dart';
 
 class MyTimetableView extends GetView<MyTimetableController> {
@@ -11,7 +13,7 @@ class MyTimetableView extends GetView<MyTimetableController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppAppBar(title: 'My Timetable'),
+      appBar: const AppAppBar(title: AppStrings.myTimetable),
       body: Obx(() {
         if (controller.isLoading.value && controller.timetableData.isEmpty) {
           return const Center(child: CircularProgressIndicator());
@@ -53,10 +55,10 @@ class MyTimetableView extends GetView<MyTimetableController> {
                           ),
                           const SizedBox(width: 16),
                           // Student Name
-                          Text(
-                            controller.studentName.value,
-                            style: const TextStyle(
-                              fontSize: 18,
+                          Obx(
+                            () => AppText(
+                              controller.studentName.value,
+                              style: AppTextStyle.titleMedium,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
@@ -66,18 +68,16 @@ class MyTimetableView extends GetView<MyTimetableController> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Enrolment No.',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600],
-                                ),
+                              AppText(
+                                AppStrings.enrolmentNo,
+                                style: AppTextStyle.labelSmall,
+                                color: Colors.grey[600],
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                controller.enrolmentNo.value,
-                                style: const TextStyle(
-                                  fontSize: 14,
+                              Obx(
+                                () => AppText(
+                                  controller.enrolmentNo.value,
+                                  style: AppTextStyle.bodyMedium,
                                   fontWeight: FontWeight.w500,
                                   color: Colors.black87,
                                 ),
@@ -89,18 +89,16 @@ class MyTimetableView extends GetView<MyTimetableController> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Batch Code',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600],
-                                ),
+                              AppText(
+                                AppStrings.batchCode,
+                                style: AppTextStyle.labelSmall,
+                                color: Colors.grey[600],
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                controller.batchCode.value,
-                                style: const TextStyle(
-                                  fontSize: 14,
+                              Obx(
+                                () => AppText(
+                                  controller.batchCode.value,
+                                  style: AppTextStyle.bodyMedium,
                                   fontWeight: FontWeight.w500,
                                   color: Colors.black87,
                                 ),
@@ -133,10 +131,10 @@ class MyTimetableView extends GetView<MyTimetableController> {
                           ),
                           const SizedBox(height: 12),
                           // Student Name
-                          Text(
-                            controller.studentName.value,
-                            style: const TextStyle(
-                              fontSize: 18,
+                          Obx(
+                            () => AppText(
+                              controller.studentName.value,
+                              style: AppTextStyle.titleMedium,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
@@ -150,18 +148,16 @@ class MyTimetableView extends GetView<MyTimetableController> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  AppText(
                                     'Enrolment No.',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey[600],
-                                    ),
+                                    style: AppTextStyle.labelSmall,
+                                    color: Colors.grey[600],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    controller.enrolmentNo.value,
-                                    style: const TextStyle(
-                                      fontSize: 14,
+                                  Obx(
+                                    () => AppText(
+                                      controller.enrolmentNo.value,
+                                      style: AppTextStyle.bodyMedium,
                                       fontWeight: FontWeight.w500,
                                       color: Colors.black87,
                                     ),
@@ -173,18 +169,16 @@ class MyTimetableView extends GetView<MyTimetableController> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  AppText(
                                     'Batch Code',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey[600],
-                                    ),
+                                    style: AppTextStyle.labelSmall,
+                                    color: Colors.grey[600],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    controller.batchCode.value,
-                                    style: const TextStyle(
-                                      fontSize: 14,
+                                  Obx(
+                                    () => AppText(
+                                      controller.batchCode.value,
+                                      style: AppTextStyle.bodyMedium,
                                       fontWeight: FontWeight.w500,
                                       color: Colors.black87,
                                     ),
@@ -203,14 +197,13 @@ class MyTimetableView extends GetView<MyTimetableController> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  'myTIMETABLE',
+                child: AppText(
+                  AppStrings.myTimetableTitle,
+                  style: AppTextStyle.headlineMedium,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.accent,
-                  ),
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.accent,
+                  fontSize: 28,
                 ),
               ),
               // Date Selection Buttons
@@ -249,12 +242,10 @@ class MyTimetableView extends GetView<MyTimetableController> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: Text(
+                            child: AppText(
                               date['label'] ?? '',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              style: AppTextStyle.titleSmall,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -266,11 +257,12 @@ class MyTimetableView extends GetView<MyTimetableController> {
               const SizedBox(height: 24),
               // Timetable Entries
               if (controller.timetableData.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                    'No timetable entries for selected date',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: AppText(
+                    AppStrings.noTimetableForDate,
+                    style: AppTextStyle.bodyLarge,
+                    color: Colors.grey,
                   ),
                 )
               else
@@ -318,24 +310,28 @@ class MyTimetableView extends GetView<MyTimetableController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildInfoRow(context, label: 'Batch Code', value: batchCode),
+          _buildInfoRow(context, label: AppStrings.batchCode, value: batchCode),
           const SizedBox(height: 12),
-          _buildInfoRow(context, label: 'Venue', value: venue),
+          _buildInfoRow(context, label: AppStrings.venue, value: venue),
           if (description.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _buildInfoRow(context, label: 'Description', value: description),
+            _buildInfoRow(
+              context,
+              label: AppStrings.description,
+              value: description,
+            ),
           ],
           const SizedBox(height: 12),
           _buildInfoRow(
             context,
-            label: 'Timing',
+            label: AppStrings.timing,
             value: timing,
             isHighlighted: true,
           ),
           const SizedBox(height: 12),
           _buildInfoRow(
             context,
-            label: 'Faculty',
+            label: AppStrings.faculty,
             value: faculty,
             isHighlighted: true,
           ),
@@ -365,13 +361,11 @@ class MyTimetableView extends GetView<MyTimetableController> {
           ),
         ),
         Expanded(
-          child: Text(
+          child: AppText(
             value.isEmpty ? '-' : value,
-            style: TextStyle(
-              fontSize: 14,
-              color: isHighlighted ? AppColors.error : Colors.black87,
-              fontWeight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
-            ),
+            style: AppTextStyle.bodyMedium,
+            color: isHighlighted ? AppColors.error : Colors.black87,
+            fontWeight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
       ],

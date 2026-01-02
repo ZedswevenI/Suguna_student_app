@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/auth/controllers/login_controller.dart';
 
 class LoginView extends GetView<LoginController> {
@@ -44,20 +45,19 @@ class LoginView extends GetView<LoginController> {
                     ),
                   ),
                   // App Title
-                  Text(
+                  AppText(
                     AppStrings.appName,
+                    style: AppTextStyle.headlineMedium,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 28,
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  AppText.bodyLarge(
                     AppStrings.welcomeBack,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    color: Colors.grey,
                   ),
                   const SizedBox(height: 48),
                   // Username Field
@@ -146,12 +146,12 @@ class LoginView extends GetView<LoginController> {
                                   ),
                                 ),
                               )
-                            : const Text(
+                            : AppText(
                                 AppStrings.login,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: AppTextStyle.titleMedium,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                                color: Colors.white,
                               ),
                       ),
                     ),
@@ -165,9 +165,9 @@ class LoginView extends GetView<LoginController> {
                         AppStrings.contactAdminPasswordReset,
                       );
                     },
-                    child: const Text(
-                      'Forgot Password?',
-                      style: const TextStyle(color: AppColors.primary),
+                    child: AppText.bodyMedium(
+                      AppStrings.forgotPassword,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],

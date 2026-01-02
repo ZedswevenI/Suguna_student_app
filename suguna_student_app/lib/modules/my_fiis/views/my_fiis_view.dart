@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_fiis/controllers/my_fiis_controller.dart';
 
 class MyFiisView extends GetView<MyFiisController> {
@@ -11,13 +13,13 @@ class MyFiisView extends GetView<MyFiisController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppAppBar(title: 'My FIIS'),
+      appBar: const AppAppBar(title: AppStrings.myFiis),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
         if (controller.fiisData.isEmpty) {
-          return const Center(child: Text('No FIIS data available'));
+          return Center(child: AppText(AppStrings.noFiisData));
         }
         return ListView.builder(
           padding: const EdgeInsets.all(16),
@@ -28,17 +30,26 @@ class MyFiisView extends GetView<MyFiisController> {
               margin: const EdgeInsets.only(bottom: 12),
               child: ListTile(
                 leading: const Icon(Icons.school),
-                title: Text(item['title'] ?? ''),
+                title: AppText(
+                  item['title'] ?? '',
+                  style: AppTextStyle.bodyMedium,
+                ),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item['description'] ?? ''),
+                    AppText(
+                      item['description'] ?? '',
+                      style: AppTextStyle.bodySmall,
+                    ),
                     const SizedBox(height: 4),
                     Chip(
-                      label: Text(item['status'] ?? ''),
-                      backgroundColor: item['status'] == 'Active'
-                          ? Colors.green.withOpacity(0.2)
-                          : Colors.grey.withOpacity(0.2),
+                      label: AppText(
+                        item['status'] ?? '',
+                        style: AppTextStyle.bodySmall,
+                      ),
+                      backgroundColor: item['status'] == AppStrings.active
+                          ? Colors.green.withValues(alpha: 0.2)
+                          : Colors.grey.withValues(alpha: 0.2),
                     ),
                   ],
                 ),

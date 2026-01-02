@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_rich_text.dart';
@@ -13,7 +14,7 @@ class MyCircularsView extends GetView<MyCircularsController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppAppBar(title: 'My Circulars'),
+      appBar: const AppAppBar(title: AppStrings.myCirculars),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -31,9 +32,10 @@ class MyCircularsView extends GetView<MyCircularsController> {
                 const Padding(
                   padding: EdgeInsets.all(24),
                   child: Center(
-                    child: Text(
-                      'No circulars available',
-                      style: TextStyle(fontSize: 16, color: Colors.grey),
+                    child: AppText(
+                      AppStrings.noCircularsAvailable,
+                      style: AppTextStyle.bodyLarge,
+                      color: Colors.grey,
                     ),
                   ),
                 )
@@ -88,9 +90,10 @@ class MyCircularsView extends GetView<MyCircularsController> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      'Enrolment No.',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    AppText(
+                      AppStrings.enrolmentNo,
+                      style: AppTextStyle.labelSmall,
+                      color: Colors.grey[600],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -108,9 +111,10 @@ class MyCircularsView extends GetView<MyCircularsController> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      'Batch Code',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    AppText(
+                      AppStrings.batchCode,
+                      style: AppTextStyle.labelSmall,
+                      color: Colors.grey[600],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -320,13 +324,11 @@ class MyCircularsView extends GetView<MyCircularsController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Description
-                  Text(
-                    circular['description']?.toString() ?? 'Description',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
-                      height: 1.4,
-                    ),
+                  AppText(
+                    circular['description']?.toString() ??
+                        AppStrings.description,
+                    style: AppTextStyle.bodyMedium,
+                    color: AppColors.textPrimary,
                   ),
                   const SizedBox(height: 12),
                   // Mark as Read checkbox
@@ -345,12 +347,10 @@ class MyCircularsView extends GetView<MyCircularsController> {
                         onTap: () {
                           controller.toggleReadStatus(circularId);
                         },
-                        child: Text(
-                          'Mark as Read',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textSecondary,
-                          ),
+                        child: AppText(
+                          AppStrings.markAsRead,
+                          style: AppTextStyle.bodyMedium,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],

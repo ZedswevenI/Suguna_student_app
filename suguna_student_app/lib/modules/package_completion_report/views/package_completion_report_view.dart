@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/package_completion_report/controllers/package_completion_report_controller.dart';
 
 class PackageCompletionReportView
@@ -13,7 +15,7 @@ class PackageCompletionReportView
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const AppAppBar(
-        title: 'Package Completion Report',
+        title: AppStrings.packageCompletionReport,
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -41,12 +43,11 @@ class PackageCompletionReportView
                       ),
                       elevation: 2,
                     ),
-                    child: const Text(
-                      'Study Package Completion Report',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: AppText(
+                      AppStrings.studyPackageCompletionReport,
+                      style: AppTextStyle.titleSmall,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -152,12 +153,10 @@ class PackageCompletionReportView
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          'Batch Code',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
+                        AppText(
+                          AppStrings.batchCode,
+                          style: AppTextStyle.labelSmall,
+                          color: Colors.grey[600],
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -264,12 +263,10 @@ class PackageCompletionReportView
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          'Batch Code',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
+                        AppText(
+                          AppStrings.batchCode,
+                          style: AppTextStyle.labelSmall,
+                          color: Colors.grey[600],
                         ),
                         const SizedBox(height: 4),
                         Text(

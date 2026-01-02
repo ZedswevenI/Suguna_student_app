@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
@@ -12,7 +13,7 @@ class MyProfileView extends GetView<MyProfileController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppAppBar(title: 'My Profile'),
+      appBar: const AppAppBar(title: AppStrings.myProfile),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -28,7 +29,7 @@ class MyProfileView extends GetView<MyProfileController> {
                   children: [
                     // Title
                     AppText.headlineMedium(
-                      'myPROFILE',
+                      AppStrings.myProfileTitle,
                       color: AppColors.accent,
                     ),
                     const SizedBox(height: 16),
@@ -64,33 +65,40 @@ class MyProfileView extends GetView<MyProfileController> {
                   children: [
                     _buildProfileRow(
                       context,
-                      label: 'Name',
-                      value: controller.profileData['name'] ?? 'N/A',
+                      label: AppStrings.name,
+                      value: controller.profileData['name'] ?? AppStrings.na,
                     ),
                     const SizedBox(height: 20),
                     _buildProfileRow(
                       context,
-                      label: 'Enrolment No.',
-                      value: controller.profileData['enrolmentNo'] ?? 'N/A',
+                      label: AppStrings.enrolmentNo,
+                      value:
+                          controller.profileData['enrolmentNo'] ??
+                          AppStrings.na,
                     ),
                     const SizedBox(height: 20),
                     _buildProfileRow(
                       context,
-                      label: 'Program Name',
-                      value: controller.profileData['programName'] ?? 'N/A',
+                      label: AppStrings.programName,
+                      value:
+                          controller.profileData['programName'] ??
+                          AppStrings.na,
                       isMultiline: true,
                     ),
                     const SizedBox(height: 20),
                     _buildProfileRow(
                       context,
-                      label: 'Batch Code',
-                      value: controller.profileData['batchCode'] ?? 'N/A',
+                      label: AppStrings.batchCode,
+                      value:
+                          controller.profileData['batchCode'] ?? AppStrings.na,
                     ),
                     const SizedBox(height: 20),
                     _buildProfileRow(
                       context,
-                      label: 'Study Centre',
-                      value: controller.profileData['studyCentre'] ?? 'N/A',
+                      label: AppStrings.studyCentre,
+                      value:
+                          controller.profileData['studyCentre'] ??
+                          AppStrings.na,
                     ),
                   ],
                 ),
@@ -111,13 +119,10 @@ class MyProfileView extends GetView<MyProfileController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
-          ),
+          style: AppTextStyle.labelLarge,
+          color: AppColors.textSecondary,
         ),
         const SizedBox(height: 8),
         Container(
@@ -128,13 +133,11 @@ class MyProfileView extends GetView<MyProfileController> {
             border: Border.all(color: AppColors.border),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(
+          child: AppText(
             value,
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.textPrimary,
-              height: isMultiline ? 1.4 : 1.2,
-            ),
+            style: AppTextStyle.bodyLarge,
+            color: AppColors.textPrimary,
+            fontSize: 16,
             maxLines: isMultiline ? null : 1,
             overflow: isMultiline
                 ? TextOverflow.visible

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/support/controllers/support_controller.dart';
 
 class SupportView extends GetView<SupportController> {
@@ -48,15 +49,16 @@ class SupportView extends GetView<SupportController> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Name',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            AppText(
+              AppStrings.name,
+              style: AppTextStyle.labelSmall,
+              color: Colors.grey[600],
             ),
             const SizedBox(height: 4),
-            Text(
-              controller.studentName.value,
-              style: const TextStyle(
-                fontSize: 18,
+            Obx(
+              () => AppText(
+                controller.studentName.value,
+                style: AppTextStyle.titleMedium,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
@@ -67,15 +69,16 @@ class SupportView extends GetView<SupportController> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              'Enrolment No.',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            AppText(
+              AppStrings.enrolmentNo,
+              style: AppTextStyle.labelSmall,
+              color: Colors.grey[600],
             ),
             const SizedBox(height: 4),
-            Text(
-              controller.enrolmentNo.value,
-              style: const TextStyle(
-                fontSize: 18,
+            Obx(
+              () => AppText(
+                controller.enrolmentNo.value,
+                style: AppTextStyle.titleMedium,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
@@ -89,14 +92,16 @@ class SupportView extends GetView<SupportController> {
   Widget _buildWelcomeMessage(BuildContext context) {
     return Column(
       children: [
-        Text(
+        AppText(
           AppStrings.weAreHappyToHelp,
-          style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+          style: AppTextStyle.bodyLarge,
+          color: AppColors.textPrimary,
         ),
         const SizedBox(height: 8),
-        Text(
+        AppText(
           AppStrings.selectSupportArea,
-          style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+          style: AppTextStyle.bodyMedium,
+          color: Colors.grey[700],
         ),
       ],
     );
@@ -107,13 +112,10 @@ class SupportView extends GetView<SupportController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Area Selection
-        Text(
+        AppText(
           AppStrings.area,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textPrimary,
-          ),
+          style: AppTextStyle.labelLarge,
+          color: AppColors.textPrimary,
         ),
         const SizedBox(height: 8),
         Container(
@@ -128,13 +130,19 @@ class SupportView extends GetView<SupportController> {
                   : controller.selectedArea.value,
               hint: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(AppStrings.select),
+                child: AppText(
+                  AppStrings.select,
+                  style: AppTextStyle.bodyMedium,
+                ),
               ),
               isExpanded: true,
               underline: const SizedBox(),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               items: controller.supportAreas.map((area) {
-                return DropdownMenuItem<String>(value: area, child: Text(area));
+                return DropdownMenuItem<String>(
+                  value: area,
+                  child: AppText(area, style: AppTextStyle.bodyMedium),
+                );
               }).toList(),
               onChanged: (value) {
                 controller.selectedArea.value = value ?? '';
@@ -157,34 +165,31 @@ class SupportView extends GetView<SupportController> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                child: Text(
+                child: AppText(
                   AppStrings.newTicket,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyle.titleSmall,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
                 ),
               ),
             ),
             const SizedBox(width: 16),
             TextButton(
               onPressed: () => controller.toggleTicketView(false),
-              child: Text(
+              child: AppText(
                 AppStrings.existingTickets,
-                style: const TextStyle(fontSize: 16, color: Colors.blue),
+                style: AppTextStyle.titleSmall,
+                color: Colors.blue,
               ),
             ),
           ],
         ),
         const SizedBox(height: 24),
         // Subject Field
-        Text(
+        AppText(
           AppStrings.supportSubject,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
+          style: AppTextStyle.labelLarge,
+          color: Colors.black87,
         ),
         const SizedBox(height: 8),
         TextField(
@@ -196,13 +201,10 @@ class SupportView extends GetView<SupportController> {
         ),
         const SizedBox(height: 16),
         // Details Field
-        Text(
+        AppText(
           AppStrings.details,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
+          style: AppTextStyle.labelLarge,
+          color: Colors.black87,
         ),
         const SizedBox(height: 8),
         TextField(
@@ -229,13 +231,11 @@ class SupportView extends GetView<SupportController> {
                   color: Colors.grey[100],
                 ),
                 child: Center(
-                  child: Text(
+                  child: AppText(
                     controller.securityCodeImage.value,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
+                    style: AppTextStyle.titleMedium,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
                   ),
                 ),
               ),
@@ -251,9 +251,10 @@ class SupportView extends GetView<SupportController> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: Text(
+                child: AppText(
                   AppStrings.refreshSecurityCode,
-                  style: TextStyle(fontSize: 14, color: Colors.blue),
+                  style: AppTextStyle.bodyMedium,
+                  color: Colors.blue,
                 ),
               ),
             ),
@@ -261,13 +262,10 @@ class SupportView extends GetView<SupportController> {
         ),
         const SizedBox(height: 12),
         // Security Code Input
-        Text(
+        AppText(
           AppStrings.enterSecurityCode,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
+          style: AppTextStyle.labelLarge,
+          color: Colors.black87,
         ),
         const SizedBox(height: 8),
         TextField(
@@ -292,9 +290,11 @@ class SupportView extends GetView<SupportController> {
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            child: Text(
+            child: AppText(
               AppStrings.createSupportTicket,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: AppTextStyle.titleSmall,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
           ),
         ),
@@ -311,9 +311,10 @@ class SupportView extends GetView<SupportController> {
           children: [
             TextButton(
               onPressed: () => controller.toggleTicketView(true),
-              child: const Text(
-                'New Ticket',
-                style: TextStyle(fontSize: 16, color: Colors.blue),
+              child: AppText(
+                AppStrings.newTicket,
+                style: AppTextStyle.titleSmall,
+                color: Colors.blue,
               ),
             ),
             const SizedBox(width: 16),
@@ -328,9 +329,11 @@ class SupportView extends GetView<SupportController> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                child: const Text(
-                  'Existing Tickets',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                child: AppText(
+                  AppStrings.existingTickets,
+                  style: AppTextStyle.titleSmall,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -339,12 +342,13 @@ class SupportView extends GetView<SupportController> {
         const SizedBox(height: 24),
         // Tickets List
         if (controller.supportTickets.isEmpty)
-          const Center(
+          Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                'No support tickets found',
-                style: TextStyle(fontSize: 16, color: Colors.grey),
+              padding: const EdgeInsets.all(24),
+              child: AppText(
+                AppStrings.noSupportTicketsFound,
+                style: AppTextStyle.bodyLarge,
+                color: Colors.grey,
               ),
             ),
           )
@@ -354,13 +358,22 @@ class SupportView extends GetView<SupportController> {
               margin: const EdgeInsets.only(bottom: 12),
               child: ListTile(
                 leading: const Icon(Icons.support_agent),
-                title: Text(ticket['subject'] ?? ''),
-                subtitle: Text(ticket['date'] ?? ''),
+                title: AppText(
+                  ticket['subject'] ?? '',
+                  style: AppTextStyle.bodyMedium,
+                ),
+                subtitle: AppText(
+                  ticket['date'] ?? '',
+                  style: AppTextStyle.bodySmall,
+                ),
                 trailing: Chip(
-                  label: Text(ticket['status'] ?? ''),
+                  label: AppText(
+                    ticket['status'] ?? '',
+                    style: AppTextStyle.bodySmall,
+                  ),
                   backgroundColor: ticket['status'] == 'Open'
-                      ? Colors.orange.withOpacity(0.2)
-                      : Colors.green.withOpacity(0.2),
+                      ? Colors.orange.withValues(alpha: 0.2)
+                      : Colors.green.withValues(alpha: 0.2),
                 ),
               ),
             ),

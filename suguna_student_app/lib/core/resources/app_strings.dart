@@ -16,11 +16,14 @@ class AppStrings {
   static const String logoutSuccessful = 'Logged out successfully';
   static const String logoutConfirmation = 'Are you sure you want to logout?';
   static const String cancel = 'Cancel';
-  static const String enterUsernamePassword = 'Please enter username and password';
+  static const String enterUsernamePassword =
+      'Please enter username and password';
   static const String enterUsernameError = 'Please enter your username';
   static const String enterPasswordError = 'Please enter your password';
-  static const String passwordMinLength = 'Password must be at least 6 characters';
-  static const String contactAdminPasswordReset = 'Please contact administrator for password reset';
+  static const String passwordMinLength =
+      'Password must be at least 6 characters';
+  static const String contactAdminPasswordReset =
+      'Please contact administrator for password reset';
 
   // Home
   static const String myProfile = 'My Profile';
@@ -54,7 +57,8 @@ class AppStrings {
   static const String description = 'Description';
   static const String timetableLoadFailed = 'Failed to load timetable';
   static const String noTimetableData = 'No timetable data available';
-  static const String noTimetableForDate = 'No timetable entries for selected date';
+  static const String noTimetableForDate =
+      'No timetable entries for selected date';
 
   // Circulars
   static const String myCircularTitle = 'myCIRCULAR';
@@ -77,7 +81,8 @@ class AppStrings {
   static const String score = 'Score';
   static const String grade = 'Grade';
   static const String subject = 'Subject';
-  static const String performanceLoadFailed = 'Failed to load performance report';
+  static const String performanceLoadFailed =
+      'Failed to load performance report';
   static const String noPerformanceData = 'No performance data available';
 
   // FIIS
@@ -91,7 +96,8 @@ class AppStrings {
   // Support
   static const String supportTitle = 'Support';
   static const String weAreHappyToHelp = 'We are happy to help you.';
-  static const String selectSupportArea = 'Please select an area where you need a support.';
+  static const String selectSupportArea =
+      'Please select an area where you need a support.';
   static const String area = 'Area';
   static const String select = '-Select-';
   static const String newTicket = 'New Ticket';
@@ -109,7 +115,8 @@ class AppStrings {
   static const String selectArea = 'Please select an area';
   static const String ticketSubmitted = 'Ticket submitted successfully';
   static const String ticketSubmitFailed = 'Failed to submit ticket';
-  static const String supportTicketsLoadFailed = 'Failed to load support tickets';
+  static const String supportTicketsLoadFailed =
+      'Failed to load support tickets';
   static const String noSupportTickets = 'No support tickets';
   static const String noSupportTicketsFound = 'No support tickets found';
   static const String invalidSecurityCode = 'Invalid security code';
@@ -120,13 +127,16 @@ class AppStrings {
 
   // Package Completion Report
   static const String packageCompletionReport = 'Package Completion Report';
-  static const String studyPackageCompletionReport = 'Study Package Completion Report';
+  static const String studyPackageCompletionReport =
+      'Study Package Completion Report';
   static const String progress = 'Progress';
   static const String modulesCompleted = 'modules completed';
-  static const String packageLoadFailed = 'Failed to load package completion report';
+  static const String packageLoadFailed =
+      'Failed to load package completion report';
   static const String noPackageData = 'No package data available';
   static const String openingReport = 'Opening package completion report...';
-  static const String reportOpenFailed = 'Failed to open package completion report';
+  static const String reportOpenFailed =
+      'Failed to open package completion report';
 
   // Feedback
   static const String myFeedbackTitle = 'My Feedback';
@@ -176,4 +186,3 @@ class AppStrings {
   static const String generalInquiry = 'General Inquiry';
   static const String other = 'Other';
 }
-

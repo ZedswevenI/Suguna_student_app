@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_attendance/controllers/my_attendance_controller.dart';
 
 class MyAttendanceView extends GetView<MyAttendanceController> {
@@ -11,7 +13,7 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppAppBar(title: 'My Attendance'),
+      appBar: const AppAppBar(title: AppStrings.myAttendance),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -29,9 +31,10 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
                 const Padding(
                   padding: EdgeInsets.all(24),
                   child: Center(
-                    child: Text(
-                      'No attendance records available',
-                      style: TextStyle(fontSize: 16, color: Colors.grey),
+                    child: AppText(
+                      AppStrings.noAttendanceRecords,
+                      style: AppTextStyle.bodyLarge,
+                      color: Colors.grey,
                     ),
                   ),
                 )
@@ -83,9 +86,10 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      'Enrolment No.',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    AppText(
+                      AppStrings.enrolmentNo,
+                      style: AppTextStyle.labelSmall,
+                      color: Colors.grey[600],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -103,9 +107,10 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      'Batch Code',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    AppText(
+                      AppStrings.batchCode,
+                      style: AppTextStyle.labelSmall,
+                      color: Colors.grey[600],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -306,14 +311,14 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
             children: [
               _buildInfoItem(
                 context,
-                label: 'Faculty',
+                label: AppStrings.faculty,
                 value: record['faculty'] ?? '',
                 isBold: true,
               ),
               const SizedBox(width: 24),
               _buildInfoItem(
                 context,
-                label: 'Venue',
+                label: AppStrings.venue,
                 value: record['venue'] ?? '',
                 isBold: true,
               ),
@@ -324,14 +329,14 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
             children: [
               _buildInfoItem(
                 context,
-                label: 'Time',
+                label: AppStrings.time,
                 value: record['time'] ?? '',
               ),
               const SizedBox(width: 24),
               _buildInfoItem(
                 context,
-                label: 'P/A',
-                value: record['status'] ?? 'NA',
+                label: AppStrings.presentAbsent,
+                value: record['status'] ?? AppStrings.na,
                 isRed: true,
               ),
             ],
