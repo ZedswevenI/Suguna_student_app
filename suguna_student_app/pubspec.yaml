@@ -43,6 +43,9 @@ dependencies:
   
   # Dependency Injection
   get_it: ^7.7.0
+  
+  # HTTP Client
+  dio: ^5.4.0
 
 dev_dependencies:
   flutter_test:
