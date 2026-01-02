@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/modules/support/controllers/support_controller.dart';
@@ -11,9 +12,7 @@ class SupportView extends GetView<SupportController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppAppBar(
-        title: 'Support',
-      ),
+      appBar: const AppAppBar(title: AppStrings.support),
       body: Obx(() {
         if (controller.isLoading.value && !controller.isNewTicket.value) {
           return const Center(child: CircularProgressIndicator());
@@ -51,10 +50,7 @@ class SupportView extends GetView<SupportController> {
           children: [
             Text(
               'Name',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
             const SizedBox(height: 4),
             Text(
@@ -73,10 +69,7 @@ class SupportView extends GetView<SupportController> {
           children: [
             Text(
               'Enrolment No.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
             const SizedBox(height: 4),
             Text(
@@ -96,20 +89,14 @@ class SupportView extends GetView<SupportController> {
   Widget _buildWelcomeMessage(BuildContext context) {
     return Column(
       children: [
-        const Text(
-          'We are happy to help you.',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-          ),
+        Text(
+          AppStrings.weAreHappyToHelp,
+          style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
         ),
         const SizedBox(height: 8),
         Text(
-          'Please select an area where you need a support.',
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.grey[700],
-          ),
+          AppStrings.selectSupportArea,
+          style: TextStyle(fontSize: 14, color: Colors.grey[700]),
         ),
       ],
     );
@@ -120,12 +107,12 @@ class SupportView extends GetView<SupportController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Area Selection
-        const Text(
-          'Area',
-          style: TextStyle(
+        Text(
+          AppStrings.area,
+          style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Colors.black87,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -134,27 +121,26 @@ class SupportView extends GetView<SupportController> {
             border: Border.all(color: Colors.grey[400]!),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Obx(() => DropdownButton<String>(
-                value: controller.selectedArea.value.isEmpty
-                    ? null
-                    : controller.selectedArea.value,
-                hint: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('-Select-'),
-                ),
-                isExpanded: true,
-                underline: const SizedBox(),
+          child: Obx(
+            () => DropdownButton<String>(
+              value: controller.selectedArea.value.isEmpty
+                  ? null
+                  : controller.selectedArea.value,
+              hint: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                items: controller.supportAreas.map((area) {
-                  return DropdownMenuItem<String>(
-                    value: area,
-                    child: Text(area),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  controller.selectedArea.value = value ?? '';
-                },
-              )),
+                child: Text(AppStrings.select),
+              ),
+              isExpanded: true,
+              underline: const SizedBox(),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              items: controller.supportAreas.map((area) {
+                return DropdownMenuItem<String>(value: area, child: Text(area));
+              }).toList(),
+              onChanged: (value) {
+                controller.selectedArea.value = value ?? '';
+              },
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         // Ticket Action Buttons
@@ -171,9 +157,9 @@ class SupportView extends GetView<SupportController> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                child: const Text(
-                  'New Ticket',
-                  style: TextStyle(
+                child: Text(
+                  AppStrings.newTicket,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -183,20 +169,17 @@ class SupportView extends GetView<SupportController> {
             const SizedBox(width: 16),
             TextButton(
               onPressed: () => controller.toggleTicketView(false),
-              child: const Text(
-                'Existing Tickets',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.blue,
-                ),
+              child: Text(
+                AppStrings.existingTickets,
+                style: const TextStyle(fontSize: 16, color: Colors.blue),
               ),
             ),
           ],
         ),
         const SizedBox(height: 24),
         // Subject Field
-        const Text(
-          'Subject',
+        Text(
+          AppStrings.supportSubject,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -207,16 +190,14 @@ class SupportView extends GetView<SupportController> {
         TextField(
           controller: controller.subjectController,
           decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(4),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
             contentPadding: const EdgeInsets.all(12),
           ),
         ),
         const SizedBox(height: 16),
         // Details Field
-        const Text(
-          'Details',
+        Text(
+          AppStrings.details,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -227,9 +208,7 @@ class SupportView extends GetView<SupportController> {
         TextField(
           controller: controller.detailsController,
           decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(4),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
             contentPadding: const EdgeInsets.all(12),
           ),
           maxLines: 5,
@@ -240,25 +219,27 @@ class SupportView extends GetView<SupportController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Security Code Image
-            Obx(() => Container(
-                  width: 120,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.red, width: 2),
-                    borderRadius: BorderRadius.circular(4),
-                    color: Colors.grey[100],
-                  ),
-                  child: Center(
-                    child: Text(
-                      controller.securityCodeImage.value,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
-                      ),
+            Obx(
+              () => Container(
+                width: 120,
+                height: 50,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.red, width: 2),
+                  borderRadius: BorderRadius.circular(4),
+                  color: Colors.grey[100],
+                ),
+                child: Center(
+                  child: Text(
+                    controller.securityCodeImage.value,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
                     ),
                   ),
-                )),
+                ),
+              ),
+            ),
             const SizedBox(width: 12),
             // Refresh Link
             Padding(
@@ -270,12 +251,9 @@ class SupportView extends GetView<SupportController> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text(
-                  'Refresh',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.blue,
-                  ),
+                child: Text(
+                  AppStrings.refreshSecurityCode,
+                  style: TextStyle(fontSize: 14, color: Colors.blue),
                 ),
               ),
             ),
@@ -283,8 +261,8 @@ class SupportView extends GetView<SupportController> {
         ),
         const SizedBox(height: 12),
         // Security Code Input
-        const Text(
-          'Enter above security code',
+        Text(
+          AppStrings.enterSecurityCode,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -295,10 +273,8 @@ class SupportView extends GetView<SupportController> {
         TextField(
           controller: controller.securityCodeController,
           decoration: InputDecoration(
-            hintText: 'Enter above security code',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(4),
-            ),
+            hintText: AppStrings.enterSecurityCode,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
             contentPadding: const EdgeInsets.all(12),
           ),
         ),
@@ -316,12 +292,9 @@ class SupportView extends GetView<SupportController> {
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            child: const Text(
-              'Create Support Ticket',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+            child: Text(
+              AppStrings.createSupportTicket,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -340,10 +313,7 @@ class SupportView extends GetView<SupportController> {
               onPressed: () => controller.toggleTicketView(true),
               child: const Text(
                 'New Ticket',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.blue,
-                ),
+                style: TextStyle(fontSize: 16, color: Colors.blue),
               ),
             ),
             const SizedBox(width: 16),
@@ -360,10 +330,7 @@ class SupportView extends GetView<SupportController> {
                 ),
                 child: const Text(
                   'Existing Tickets',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                 ),
               ),
             ),
@@ -377,10 +344,7 @@ class SupportView extends GetView<SupportController> {
               padding: EdgeInsets.all(24),
               child: Text(
                 'No support tickets found',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey,
-                ),
+                style: TextStyle(fontSize: 16, color: Colors.grey),
               ),
             ),
           )

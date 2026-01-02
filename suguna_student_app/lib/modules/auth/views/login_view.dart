@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/modules/auth/controllers/login_controller.dart';
 
@@ -43,28 +44,28 @@ class LoginView extends GetView<LoginController> {
                     ),
                   ),
                   // App Title
-                  const Text(
-                    'Suguna Student App',
+                  Text(
+                    AppStrings.appName,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF4A148C),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Welcome back! Please login to continue',
+                  Text(
+                    AppStrings.welcomeBack,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    style: const TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                   const SizedBox(height: 48),
                   // Username Field
                   TextFormField(
                     controller: controller.usernameController,
                     decoration: InputDecoration(
-                      labelText: 'Username / Enrolment No.',
-                      hintText: 'Enter your username',
+                      labelText: AppStrings.username,
+                      hintText: AppStrings.enterUsername,
                       prefixIcon: const Icon(Icons.person),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -74,7 +75,7 @@ class LoginView extends GetView<LoginController> {
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your username';
+                        return AppStrings.enterUsernameError;
                       }
                       return null;
                     },
@@ -87,8 +88,8 @@ class LoginView extends GetView<LoginController> {
                       controller: controller.passwordController,
                       obscureText: controller.obscurePassword.value,
                       decoration: InputDecoration(
-                        labelText: 'Password',
-                        hintText: 'Enter your password',
+                        labelText: AppStrings.password,
+                        hintText: AppStrings.enterPassword,
                         prefixIcon: const Icon(Icons.lock),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -106,10 +107,10 @@ class LoginView extends GetView<LoginController> {
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your password';
+                          return AppStrings.enterPasswordError;
                         }
                         if (value.length < 6) {
-                          return 'Password must be at least 6 characters';
+                          return AppStrings.passwordMinLength;
                         }
                         return null;
                       },
@@ -146,8 +147,8 @@ class LoginView extends GetView<LoginController> {
                                 ),
                               )
                             : const Text(
-                                'Login',
-                                style: TextStyle(
+                                AppStrings.login,
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -160,8 +161,8 @@ class LoginView extends GetView<LoginController> {
                   TextButton(
                     onPressed: () {
                       Get.snackbar(
-                        'Info',
-                        'Please contact administrator for password reset',
+                        AppStrings.info,
+                        AppStrings.contactAdminPasswordReset,
                       );
                     },
                     child: const Text(

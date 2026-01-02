@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/modules/home/controllers/home_controller.dart';
 
@@ -10,13 +11,13 @@ class HomeView extends GetView<HomeController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppAppBar(
-        title: 'Suguna Student App',
+        title: AppStrings.appName,
         showBackButton: false,
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => controller.showLogoutDialog(context),
-            tooltip: 'Logout',
+            tooltip: AppStrings.logout,
           ),
         ],
       ),
@@ -28,55 +29,55 @@ class HomeView extends GetView<HomeController> {
         children: [
           _buildModuleCard(
             context,
-            title: 'My Profile',
+            title: AppStrings.myProfile,
             icon: Icons.person,
             onTap: controller.navigateToMyProfile,
           ),
           _buildModuleCard(
             context,
-            title: 'My Timetable',
+            title: AppStrings.myTimetable,
             icon: Icons.calendar_today,
             onTap: controller.navigateToMyTimetable,
           ),
           _buildModuleCard(
             context,
-            title: 'My Circulars',
+            title: AppStrings.myCirculars,
             icon: Icons.notifications,
             onTap: controller.navigateToMyCirculars,
           ),
           _buildModuleCard(
             context,
-            title: 'My Attendance',
+            title: AppStrings.myAttendance,
             icon: Icons.check_circle,
             onTap: controller.navigateToMyAttendance,
           ),
           _buildModuleCard(
             context,
-            title: 'Performance Report',
+            title: AppStrings.performanceReport,
             icon: Icons.assessment,
             onTap: controller.navigateToMyPerformanceReport,
           ),
           _buildModuleCard(
             context,
-            title: 'My FIIS',
+            title: AppStrings.myFiis,
             icon: Icons.school,
             onTap: controller.navigateToMyFiis,
           ),
           _buildModuleCard(
             context,
-            title: 'Support',
+            title: AppStrings.support,
             icon: Icons.support_agent,
             onTap: controller.navigateToSupport,
           ),
           _buildModuleCard(
             context,
-            title: 'Package Completion',
+            title: AppStrings.packageCompletion,
             icon: Icons.task_alt,
             onTap: controller.navigateToPackageCompletionReport,
           ),
           _buildModuleCard(
             context,
-            title: 'My Feedback',
+            title: AppStrings.myFeedback,
             icon: Icons.feedback,
             onTap: controller.navigateToMyFeedback,
           ),

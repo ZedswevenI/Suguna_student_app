@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 
 class LoginController extends GetxController {
@@ -38,7 +39,7 @@ class LoginController extends GetxController {
       final password = passwordController.text.trim();
 
       if (username.isEmpty || password.isEmpty) {
-        Get.snackbar('Error', 'Please enter username and password');
+        Get.snackbar(AppStrings.error, AppStrings.enterUsernamePassword);
         isLoading.value = false;
         return false;
       }
@@ -49,7 +50,7 @@ class LoginController extends GetxController {
       // Navigate to home page
       if (context != null) {
         context.go(AppRoutes.home);
-        Get.snackbar('Success', 'Login successful');
+        Get.snackbar(AppStrings.success, AppStrings.loginSuccessful);
         loginSuccess.value = true;
         return true;
       } else {
@@ -57,16 +58,19 @@ class LoginController extends GetxController {
         try {
           final router = Get.find<GoRouter>();
           router.go(AppRoutes.home);
-          Get.snackbar('Success', 'Login successful');
+          Get.snackbar(AppStrings.success, AppStrings.loginSuccessful);
           loginSuccess.value = true;
           return true;
         } catch (e) {
-          Get.snackbar('Error', 'Navigation failed');
+          Get.snackbar(AppStrings.error, 'Navigation failed');
           return false;
         }
       }
     } catch (e) {
-      Get.snackbar('Error', 'Login failed: ${e.toString()}');
+      Get.snackbar(
+        AppStrings.error,
+        '${AppStrings.loginFailed}: ${e.toString()}',
+      );
       return false;
     } finally {
       isLoading.value = false;

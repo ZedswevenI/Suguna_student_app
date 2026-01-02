@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 
 class SupportController extends GetxController {
   var isLoading = false.obs;
@@ -20,11 +21,11 @@ class SupportController extends GetxController {
 
   // Available support areas
   final List<String> supportAreas = [
-    'Technical Support',
-    'Academic Support',
-    'Fee Related',
-    'General Inquiry',
-    'Other',
+    AppStrings.technicalSupport,
+    AppStrings.academicSupport,
+    AppStrings.feeRelated,
+    AppStrings.generalInquiry,
+    AppStrings.other,
   ];
 
   @override
@@ -77,7 +78,7 @@ class SupportController extends GetxController {
         },
       ];
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load support tickets');
+      Get.snackbar(AppStrings.error, AppStrings.supportTicketsLoadFailed);
     } finally {
       isLoading.value = false;
     }
@@ -85,19 +86,19 @@ class SupportController extends GetxController {
 
   Future<void> submitTicket() async {
     if (selectedArea.value.isEmpty) {
-      Get.snackbar('Error', 'Please select an area');
+      Get.snackbar(AppStrings.error, AppStrings.selectArea);
       return;
     }
     if (subjectController.text.isEmpty) {
-      Get.snackbar('Error', 'Please enter a subject');
+      Get.snackbar(AppStrings.error, AppStrings.enterSubject);
       return;
     }
     if (detailsController.text.isEmpty) {
-      Get.snackbar('Error', 'Please enter details');
+      Get.snackbar(AppStrings.error, AppStrings.enterDetails);
       return;
     }
     if (securityCodeController.text != securityCode.value) {
-      Get.snackbar('Error', 'Invalid security code');
+      Get.snackbar(AppStrings.error, AppStrings.invalidSecurityCode);
       return;
     }
 
@@ -105,7 +106,7 @@ class SupportController extends GetxController {
     try {
       // TODO: Implement API call to submit ticket
       await Future.delayed(const Duration(seconds: 1));
-      Get.snackbar('Success', 'Support ticket created successfully');
+      Get.snackbar(AppStrings.success, AppStrings.ticketCreated);
       subjectController.clear();
       detailsController.clear();
       securityCodeController.clear();
@@ -113,7 +114,7 @@ class SupportController extends GetxController {
       generateSecurityCode();
       loadSupportTickets();
     } catch (e) {
-      Get.snackbar('Error', 'Failed to create support ticket');
+      Get.snackbar(AppStrings.error, AppStrings.ticketCreateFailed);
     } finally {
       isLoading.value = false;
     }

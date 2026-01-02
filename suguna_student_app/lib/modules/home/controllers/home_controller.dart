@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 
@@ -61,8 +62,8 @@ class HomeController extends GetxController {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Logout'),
-          content: const Text('Are you sure you want to logout?'),
+          title: Text(AppStrings.logout),
+          content: Text(AppStrings.logoutConfirmation),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -71,7 +72,7 @@ class HomeController extends GetxController {
               onPressed: () {
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text('Cancel'),
+              child: Text(AppStrings.cancel),
             ),
             TextButton(
               onPressed: () {
@@ -79,7 +80,7 @@ class HomeController extends GetxController {
                 logout();
               },
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
-              child: const Text('Logout'),
+              child: Text(AppStrings.logout),
             ),
           ],
         );
@@ -96,8 +97,8 @@ class HomeController extends GetxController {
     router.go(AppRoutes.login);
 
     Get.snackbar(
-      'Success',
-      'Logged out successfully',
+      AppStrings.success,
+      AppStrings.logoutSuccessful,
       snackPosition: SnackPosition.BOTTOM,
     );
   }
