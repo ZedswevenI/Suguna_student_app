@@ -33,6 +33,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.myProfile,
             icon: Icons.person,
             color: _getProfileColor(),
+            textColor: Colors.white,
             onTap: controller.navigateToMyProfile,
           ),
           _buildModuleCard(
@@ -40,6 +41,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.myTimetable,
             icon: Icons.calendar_today,
             color: _getTimetableColor(),
+            textColor: Colors.white,
             onTap: controller.navigateToMyTimetable,
           ),
           _buildModuleCard(
@@ -47,6 +49,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.myCirculars,
             icon: Icons.notifications,
             color: _getCircularsColor(),
+            textColor: Colors.white,
             onTap: controller.navigateToMyCirculars,
           ),
           _buildModuleCard(
@@ -54,6 +57,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.myAttendance,
             icon: Icons.check_circle,
             color: _getAttendanceColor(),
+            textColor: Colors.white,
             onTap: controller.navigateToMyAttendance,
           ),
           _buildModuleCard(
@@ -61,6 +65,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.performanceReport,
             icon: Icons.assessment,
             color: _getPerformanceColor(),
+            textColor: Colors.white,
             onTap: controller.navigateToMyPerformanceReport,
           ),
           _buildModuleCard(
@@ -68,6 +73,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.myFiis,
             icon: Icons.school,
             color: _getFiisColor(),
+            textColor: Colors.white,
             onTap: controller.navigateToMyFiis,
           ),
           _buildModuleCard(
@@ -75,6 +81,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.support,
             icon: Icons.support_agent,
             color: _getSupportColor(),
+            textColor: Colors.black87,
             onTap: controller.navigateToSupport,
           ),
           _buildModuleCard(
@@ -82,6 +89,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.packageCompletion,
             icon: Icons.task_alt,
             color: _getPackageCompletionColor(),
+            textColor: Colors.white,
             onTap: controller.navigateToPackageCompletionReport,
           ),
           _buildModuleCard(
@@ -89,6 +97,7 @@ class HomeView extends GetView<HomeController> {
             title: AppStrings.myFeedback,
             icon: Icons.feedback,
             color: _getFeedbackColor(),
+            textColor: Colors.white,
             onTap: controller.navigateToMyFeedback,
           ),
         ],
@@ -101,8 +110,10 @@ class HomeView extends GetView<HomeController> {
     required String title,
     required IconData icon,
     required Color color,
+    Color? textColor,
     required VoidCallback onTap,
   }) {
+    final defaultTextColor = textColor ?? Colors.black87;
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -119,13 +130,13 @@ class HomeView extends GetView<HomeController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 48, color: Colors.white),
+                Icon(icon, size: 48, color: defaultTextColor),
                 const SizedBox(height: 12),
                 AppText(
                   title,
                   style: AppTextStyle.titleMedium,
                   textAlign: TextAlign.center,
-                  color: Colors.white,
+                  color: defaultTextColor,
                   fontWeight: FontWeight.w600,
                 ),
               ],
@@ -136,40 +147,40 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  // Flat colors for each module card
+  // Flat colors for each module card using the provided color palette
   Color _getProfileColor() {
-    return const Color(0xFF667EEA); // Indigo
+    return const Color(0xFFFB7A3E3); // Dark Blue-Gray
   }
 
   Color _getTimetableColor() {
-    return const Color(0xFFF5576C); // Red-Pink
+    return const Color(0xFF4E61D3); // Blue-Gray
   }
 
   Color _getCircularsColor() {
-    return const Color(0xFF4FACFE); // Light Blue
+    return const Color(0xFF8F0177); // Dark Magenta
   }
 
   Color _getAttendanceColor() {
-    return const Color(0xFF43E97B); // Green
+    return const Color(0xFF8CA9FF); // Light Blue
   }
 
   Color _getPerformanceColor() {
-    return const Color(0xFFFA709A); // Pink-Red
+    return const Color(0xFF2D3C59); // Dark Blue/Navy
   }
 
   Color _getFiisColor() {
-    return const Color(0xFF30CFD0); // Turquoise
+    return const Color(0xFF94A378); // Sage Green
   }
 
   Color _getSupportColor() {
-    return const Color(0xFFA8EDEA); // Light Teal
+    return const Color(0xFFE5BA41); // Gold/Yellow
   }
 
   Color _getPackageCompletionColor() {
-    return const Color(0xFFD299C2); // Light Purple
+    return const Color(0xFFD1855C); // Coral/Orange
   }
 
   Color _getFeedbackColor() {
-    return const Color(0xFF66A6FF); // Blue
+    return const Color(0xFF5A9CB5); // Blue
   }
 }
