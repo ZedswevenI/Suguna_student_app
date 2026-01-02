@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/widgets/app_rich_text.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_circulars/controllers/my_circulars_controller.dart';
 
 class MyCircularsView extends GetView<MyCircularsController> {
@@ -233,21 +235,20 @@ class MyCircularsView extends GetView<MyCircularsController> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 16),
-      child: RichText(
+      child: AppRichText(
         textAlign: TextAlign.center,
-        text: TextSpan(
-          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-          children: [
-            const TextSpan(
-              text: 'my',
-              style: TextStyle(color: Colors.black87),
-            ),
-            TextSpan(
-              text: 'CIRCULAR',
-              style: const TextStyle(color: AppColors.accent),
-            ),
-          ],
-        ),
+        spans: [
+          AppTextSpan(
+            text: 'my',
+            style: AppTextStyle.headlineMedium,
+            color: AppColors.textPrimary,
+          ),
+          AppTextSpan(
+            text: 'CIRCULAR',
+            style: AppTextStyle.headlineMedium,
+            color: AppColors.accent,
+          ),
+        ],
       ),
     );
   }
@@ -265,14 +266,10 @@ class MyCircularsView extends GetView<MyCircularsController> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           color: AppColors.primary,
-          child: Text(
+          child: AppText.titleMedium(
             date,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+            color: AppColors.textWhite,
           ),
         ),
         // Circular Entries

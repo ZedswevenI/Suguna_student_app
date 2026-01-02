@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_profile/controllers/my_profile_controller.dart';
 
 class MyProfileView extends GetView<MyProfileController> {
@@ -35,13 +36,9 @@ class MyProfileView extends GetView<MyProfileController> {
                 child: Column(
                   children: [
                     // Title
-                    Text(
+                    AppText.headlineMedium(
                       'myPROFILE',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.lightBlue[600],
-                      ),
+                      color: AppColors.accent,
                     ),
                     const SizedBox(height: 16),
                     // Student Icon
