@@ -12,6 +12,8 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveHelper.isTablet(context);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const AppAppBar(title: AppStrings.myFeedback),
@@ -19,277 +21,231 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            if (ResponsiveHelper.isTablet(context)) {
-              return _buildTabletLayout(context);
-            } else {
-              return _buildMobileLayout(context);
-            }
-          },
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(isTablet ? 32 : 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _submitFeedbackCard(isTablet),
+                  const SizedBox(height: 32),
+                  _previousFeedbackSection(isTablet),
+                ],
+              ),
+            ),
+          ),
         );
       }),
     );
   }
 
-  // Mobile Layout
-  Widget _buildMobileLayout(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(
-                    AppStrings.submitFeedback,
-                    style: AppTextStyle.titleLarge,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  const SizedBox(height: 16),
-                  AppText(
-                    AppStrings.rating,
-                    style: AppTextStyle.labelLarge,
-                  ),
-                  Obx(
-                    () => Row(
-                      children: [
-                        ...List.generate(5, (index) {
-                          return IconButton(
-                            icon: Icon(
-                              index < controller.rating.value
-                                  ? Icons.star
-                                  : Icons.star_border,
-                              color: Colors.amber,
-                            ),
-                            onPressed: () {
-                              controller.rating.value = index + 1.0;
-                            },
-                          );
-                        }),
-                        const SizedBox(width: 8),
-                        Text('${controller.rating.value}/5'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: controller.feedbackController,
-                    decoration: InputDecoration(
-                      labelText: AppStrings.yourFeedback,
-                      border: const OutlineInputBorder(),
-                    ),
-                    maxLines: 5,
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: controller.submitFeedback,
-                    child: Text(AppStrings.submitFeedback),
-                  ),
-                ],
+  // ---------------------------------------------------------------------------
+  // SUBMIT FEEDBACK CARD
+  // ---------------------------------------------------------------------------
+  Widget _submitFeedbackCard(bool isTablet) {
+    return Card(
+      color: Colors.white,
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(isTablet ? 28 : 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppText(
+              AppStrings.submitFeedback,
+              style: AppTextStyle.titleLarge,
+              fontWeight: FontWeight.bold,
+              fontSize: isTablet ? 26 : null,
+            ),
+
+            const SizedBox(height: 20),
+
+            AppText(
+              AppStrings.rating,
+              style: AppTextStyle.labelLarge,
+            ),
+
+            const SizedBox(height: 8),
+
+            Obx(() => _ratingRow(isTablet)),
+
+            const SizedBox(height: 20),
+
+            TextField(
+              controller: controller.feedbackController,
+              maxLines: isTablet ? 6 : 4,
+              decoration: InputDecoration(
+                hintText: AppStrings.yourFeedback,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                contentPadding: const EdgeInsets.all(16),
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          AppText(
-            AppStrings.myPreviousFeedback,
-            style: AppTextStyle.titleLarge,
-            fontWeight: FontWeight.bold,
-          ),
-          const SizedBox(height: 8),
-          if (controller.feedbackList.isEmpty)
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: AppText(AppStrings.noFeedbackSubmitted),
-              ),
-            )
-          else
-            ...controller.feedbackList.map(
-              (feedback) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: const Icon(Icons.feedback),
-                  title: AppText(
-                    feedback['feedback'] ?? '',
-                    style: AppTextStyle.bodyMedium,
+
+            const SizedBox(height: 24),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: controller.submitFeedback,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: EdgeInsets.symmetric(
+                    vertical: isTablet ? 18 : 14,
                   ),
-                  subtitle: AppText(
-                    feedback['date'] ?? '',
-                    style: AppTextStyle.bodySmall,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ...List.generate(5, (index) {
-                        return Icon(
-                          index < (feedback['rating'] as num).toInt()
-                              ? Icons.star
-                              : Icons.star_border,
-                          color: Colors.amber,
-                          size: 16,
-                        );
-                      }),
-                    ],
-                  ),
-                  isThreeLine: true,
+                ),
+                child: AppText(
+                  AppStrings.submitFeedback,
+                  style: AppTextStyle.titleMedium,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontSize: isTablet ? 18 : null,
                 ),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  // Tablet/iPad Layout
-  Widget _buildTabletLayout(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 900),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(48),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppText(
-                        AppStrings.submitFeedback,
-                        style: AppTextStyle.titleLarge,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 28,
-                      ),
-                      const SizedBox(height: 24),
-                      AppText(
-                        AppStrings.rating,
-                        style: AppTextStyle.labelLarge,
-                        fontSize: 20,
-                      ),
-                      const SizedBox(height: 12),
-                      Obx(
-                        () => Row(
-                          children: [
-                            ...List.generate(5, (index) {
-                              return IconButton(
-                                icon: Icon(
-                                  index < controller.rating.value
-                                      ? Icons.star
-                                      : Icons.star_border,
-                                  color: Colors.amber,
-                                  size: 40,
-                                ),
-                                onPressed: () {
-                                  controller.rating.value = index + 1.0;
-                                },
-                              );
-                            }),
-                            const SizedBox(width: 12),
-                            AppText(
-                              '${controller.rating.value}/5',
-                              style: AppTextStyle.bodyLarge,
-                              fontSize: 20,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      TextField(
-                        controller: controller.feedbackController,
-                        style: const TextStyle(fontSize: 18),
-                        decoration: InputDecoration(
-                          labelText: AppStrings.yourFeedback,
-                          labelStyle: const TextStyle(fontSize: 18),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          contentPadding: const EdgeInsets.all(16),
-                        ),
-                        maxLines: 7,
-                      ),
-                      const SizedBox(height: 24),
-                      ElevatedButton(
-                        onPressed: controller.submitFeedback,
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: AppText(
-                          AppStrings.submitFeedback,
-                          style: AppTextStyle.titleMedium,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 20,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 32),
-              AppText(
-                AppStrings.myPreviousFeedback,
-                style: AppTextStyle.titleLarge,
-                fontWeight: FontWeight.bold,
-                fontSize: 28,
-              ),
-              const SizedBox(height: 16),
-              if (controller.feedbackList.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: AppText(
-                      AppStrings.noFeedbackSubmitted,
-                      style: AppTextStyle.bodyLarge,
-                      fontSize: 20,
-                    ),
-                  ),
-                )
-              else
-                ...controller.feedbackList.map(
-                  (feedback) => Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: ListTile(
-                      leading: const Icon(Icons.feedback, size: 32),
-                      title: AppText(
-                        feedback['feedback'] ?? '',
-                        style: AppTextStyle.bodyMedium,
-                        fontSize: 18,
-                      ),
-                      subtitle: AppText(
-                        feedback['date'] ?? '',
-                        style: AppTextStyle.bodySmall,
-                        fontSize: 16,
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ...List.generate(5, (index) {
-                            return Icon(
-                              index < (feedback['rating'] as num).toInt()
-                                  ? Icons.star
-                                  : Icons.star_border,
-                              color: Colors.amber,
-                              size: 20,
-                            );
-                          }),
-                        ],
-                      ),
-                      isThreeLine: true,
-                    ),
-                  ),
-                ),
-            ],
+  // ---------------------------------------------------------------------------
+  // RATING ROW
+  // ---------------------------------------------------------------------------
+  Widget _ratingRow(bool isTablet) {
+    return Row(
+      children: [
+        ...List.generate(5, (index) {
+          return IconButton(
+            icon: Icon(
+              index < controller.rating.value
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
+              color: Colors.amber,
+              size: isTablet ? 36 : 28,
+            ),
+            onPressed: () {
+              controller.rating.value = index + 1.0;
+            },
+          );
+        }),
+        const SizedBox(width: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.amber.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(20),
           ),
+          child: AppText(
+            '${controller.rating.value}/5',
+            style: AppTextStyle.bodyMedium,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // PREVIOUS FEEDBACK
+  // ---------------------------------------------------------------------------
+  Widget _previousFeedbackSection(bool isTablet) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppText(
+          AppStrings.myPreviousFeedback,
+          style: AppTextStyle.titleLarge,
+          fontWeight: FontWeight.bold,
+          fontSize: isTablet ? 26 : null,
+        ),
+
+        const SizedBox(height: 16),
+
+        if (controller.feedbackList.isEmpty)
+          Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(isTablet ? 24 : 16),
+              child: AppText(
+                AppStrings.noFeedbackSubmitted,
+                style: AppTextStyle.bodyMedium,
+                fontSize: isTablet ? 18 : null,
+              ),
+            ),
+          )
+        else
+          ...controller.feedbackList.map(
+                (feedback) => _feedbackItem(feedback, isTablet),
+          ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // FEEDBACK ITEM
+  // ---------------------------------------------------------------------------
+  Widget _feedbackItem(Map<String, dynamic> feedback, bool isTablet) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(isTablet ? 20 : 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.feedback_outlined),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AppText(
+                    feedback['feedback'] ?? '',
+                    style: AppTextStyle.bodyMedium,
+                    fontSize: isTablet ? 18 : null,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                AppText(
+                  feedback['date'] ?? '',
+                  style: AppTextStyle.bodySmall,
+                  color: AppColors.textSecondary,
+                ),
+                Row(
+                  children: List.generate(5, (index) {
+                    return Icon(
+                      index < (feedback['rating'] as num).toInt()
+                          ? Icons.star
+                          : Icons.star_border,
+                      color: Colors.amber,
+                      size: isTablet ? 20 : 16,
+                    );
+                  }),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

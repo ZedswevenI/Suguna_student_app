@@ -24,10 +24,14 @@ class MyTimetableController extends GetxController {
       
       // Sample dates
       availableDates.value = [
-        {'label': 'Fri 2 Jan', 'date': '2024-01-02'},
-        {'label': 'Sat 3 Jan', 'date': '2024-01-03'},
+        {'label': 'Fri 2 Jan', 'date': 'Today'},
+        {'label': 'Sat 3 Jan', 'date': 'Tue'},
+        {'label': 'Sat 4 Jan', 'date': 'Wed'},
+        {'label': 'Sat 5 Jan', 'date': 'Thu'},
+        {'label': 'Sat 6 Jan', 'date': 'Fri'},
+        {'label': 'Sat 7 Jan', 'date': 'Sat'},
       ];
-      
+
       // Load timetable for selected date
       loadTimetableForDate(availableDates[selectedDateIndex.value]['date']);
     } catch (e) {

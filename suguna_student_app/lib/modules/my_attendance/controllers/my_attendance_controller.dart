@@ -34,7 +34,7 @@ class MyAttendanceController extends GetxController {
             'faculty': 'CAS12',
             'venue': 'MVM',
             'time': '19:00-20:30',
-            'status': 'NA',
+            'status': 'Present',
           },
         ],
         'Saturday, December 27, 2025': [

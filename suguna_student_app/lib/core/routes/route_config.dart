@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
+import 'package:suguna_student_app/modules/assesement/bindings/assesement_bindings.dart';
+import 'package:suguna_student_app/modules/assesement/views/assessment_list_screen.dart';
 import 'package:suguna_student_app/modules/auth/bindings/login_binding.dart';
 import 'package:suguna_student_app/modules/auth/views/login_view.dart';
 import 'package:suguna_student_app/modules/home/bindings/home_binding.dart';
@@ -23,11 +25,13 @@ import 'package:suguna_student_app/modules/package_completion_report/views/packa
 import 'package:suguna_student_app/modules/support/bindings/support_binding.dart';
 import 'package:suguna_student_app/modules/support/views/support_view.dart';
 
+import '../../modules/assesement/views/questions_screen.dart';
+
 class RouteConfig {
   static GoRouter get router => _router;
 
   static final GoRouter _router = GoRouter(
-    initialLocation: AppRoutes.login,
+    initialLocation: AppRoutes.home,
     routes: [
       GoRoute(
         path: AppRoutes.login,
@@ -106,6 +110,20 @@ class RouteConfig {
           return const MyFeedbackView();
         },
       ),
+      GoRoute(
+        path: AppRoutes.myAssessments,
+        builder: (context, state) {
+          AssessmentBindings().dependencies();
+          return const AssessmentListScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.mainAssessmentPage,
+        builder: (context, state) {
+          return const QuizQuestionPage();
+        },
+      ),
+
     ],
   );
 }

@@ -7,7 +7,7 @@ import 'package:suguna_student_app/core/theme/app_theme.dart';
 void main() {
   // Initialize services
   ServiceLocator.setupServices();
-  
+
   runApp(const MyApp());
 }
 
@@ -19,7 +19,6 @@ class MyApp extends StatelessWidget {
     // Using GetMaterialApp for GetX state management
     // go_router is integrated via RouteConfig
     return GetMaterialApp.router(
-      title: 'Suguna Student App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
@@ -28,5 +27,6 @@ class MyApp extends StatelessWidget {
       routeInformationParser: RouteConfig.router.routeInformationParser,
       routeInformationProvider: RouteConfig.router.routeInformationProvider,
     );
+    ;
   }
 }

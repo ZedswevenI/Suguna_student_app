@@ -15,4 +15,6 @@ class AppRoutes {
   static const String support = '/support';
   static const String packageCompletionReport = '/package-completion-report';
   static const String myFeedback = '/my-feedback';
+  static const String myAssessments = '/my-assessments';
+  static const String mainAssessmentPage = '/assessment-page';
 }

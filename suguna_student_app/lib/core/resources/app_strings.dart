@@ -30,6 +30,8 @@ class AppStrings {
   static const String myTimetable = 'My Timetable';
   static const String myCirculars = 'My Circulars';
   static const String myAttendance = 'My Attendance';
+  static const String myAssessments = 'Assessments';
+
   static const String performanceReport = 'Performance Report';
   static const String myFiis = 'My FIIS';
   static const String support = 'Support';

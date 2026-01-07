@@ -5,6 +5,15 @@ import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
+import 'package:suguna_student_app/modules/component/student_header.dart';
+import 'package:suguna_student_app/modules/support/controllers/support_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:suguna_student_app/core/resources/app_strings.dart';
+import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/utils/responsive_helper.dart';
+import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
+import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/support/controllers/support_controller.dart';
 
 class SupportView extends GetView<SupportController> {
@@ -12,6 +21,8 @@ class SupportView extends GetView<SupportController> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveHelper.isTablet(context);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const AppAppBar(title: AppStrings.support),
@@ -19,441 +30,340 @@ class SupportView extends GetView<SupportController> {
         if (controller.isLoading.value && !controller.isNewTicket.value) {
           return const Center(child: CircularProgressIndicator());
         }
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            if (ResponsiveHelper.isTablet(context)) {
-              return _buildTabletLayout(context);
-            } else {
-              return _buildMobileLayout(context);
-            }
-          },
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(isTablet ? 32 : 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: Column(
+                spacing: 12,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StudentHeader(isTablet: isTablet),
+
+                  _welcomeCard(),
+
+                  _toggleTabs(isTablet),
+
+                  controller.isNewTicket.value
+                      ? _newTicketCard(isTablet)
+                      : _ticketList(isTablet),
+                ],
+              ),
+            ),
+          ),
         );
       }),
     );
   }
 
-  // Mobile Layout
-  Widget _buildMobileLayout(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header Section
-          _buildHeader(context, isTablet: false),
-          const SizedBox(height: 24),
-          // Welcome Message
-          _buildWelcomeMessage(context, isTablet: false),
-          const SizedBox(height: 24),
-          // Main Content
-          if (controller.isNewTicket.value)
-            _buildNewTicketForm(context, isTablet: false)
-          else
-            _buildExistingTickets(context, isTablet: false),
-        ],
-      ),
-    );
-  }
-
-  // Tablet/iPad Layout
-  Widget _buildTabletLayout(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 900),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(48),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Section
-              _buildHeader(context, isTablet: true),
-              const SizedBox(height: 32),
-              // Welcome Message
-              _buildWelcomeMessage(context, isTablet: true),
-              const SizedBox(height: 32),
-              // Main Content
-              if (controller.isNewTicket.value)
-                _buildNewTicketForm(context, isTablet: true)
-              else
-                _buildExistingTickets(context, isTablet: true),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, {required bool isTablet}) {
+  // ---------------------------------------------------------------------------
+  // HEADER
+  // ---------------------------------------------------------------------------
+  Widget _header() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Name Section
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppText(
-              AppStrings.name,
-              style: AppTextStyle.labelSmall,
-              color: Colors.grey[600],
-            ),
-            const SizedBox(height: 4),
-            Obx(
-              () => AppText(
-                controller.studentName.value,
-                style: AppTextStyle.titleMedium,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
+            AppText(AppStrings.name,
+                style: AppTextStyle.labelSmall,
+                color: AppColors.textSecondary),
+            Obx(() => AppText(
+              controller.studentName.value,
+              style: AppTextStyle.titleMedium,
+              fontWeight: FontWeight.bold,
+            )),
           ],
         ),
-        // Enrolment No. Section
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            AppText(
-              AppStrings.enrolmentNo,
-              style: AppTextStyle.labelSmall,
-              color: Colors.grey[600],
-            ),
-            const SizedBox(height: 4),
-            Obx(
-              () => AppText(
-                controller.enrolmentNo.value,
-                style: AppTextStyle.titleMedium,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
+            AppText(AppStrings.enrolmentNo,
+                style: AppTextStyle.labelSmall,
+                color: AppColors.textSecondary),
+            Obx(() => AppText(
+              controller.enrolmentNo.value,
+              style: AppTextStyle.titleMedium,
+              fontWeight: FontWeight.bold,
+            )),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildWelcomeMessage(BuildContext context, {required bool isTablet}) {
-    return Column(
-      children: [
-        AppText(
-          AppStrings.weAreHappyToHelp,
-          style: AppTextStyle.bodyLarge,
-          color: AppColors.textPrimary,
-          fontSize: isTablet ? 20 : null,
-        ),
-        SizedBox(height: isTablet ? 12 : 8),
-        AppText(
-          AppStrings.selectSupportArea,
-          style: AppTextStyle.bodyMedium,
-          color: Colors.grey[700],
-          fontSize: isTablet ? 18 : null,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildNewTicketForm(BuildContext context, {required bool isTablet}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Area Selection
-        AppText(
-          AppStrings.area,
-          style: AppTextStyle.labelLarge,
-          color: AppColors.textPrimary,
-          fontSize: isTablet ? 18 : null,
-        ),
-        SizedBox(height: isTablet ? 12 : 8),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey[400]!),
-            borderRadius: BorderRadius.circular(isTablet ? 8 : 4),
-          ),
-          child: Obx(
-            () => DropdownButton<String>(
-              value: controller.selectedArea.value.isEmpty
-                  ? null
-                  : controller.selectedArea.value,
-              hint: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: AppText(
-                  AppStrings.select,
-                  style: AppTextStyle.bodyMedium,
-                ),
-              ),
-              isExpanded: true,
-              underline: const SizedBox(),
-              padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? 16 : 12,
-                vertical: isTablet ? 8 : 0,
-              ),
-              items: controller.supportAreas.map((area) {
-                return DropdownMenuItem<String>(
-                  value: area,
-                  child: AppText(
-                    area,
-                    style: AppTextStyle.bodyMedium,
-                    fontSize: isTablet ? 18 : null,
-                  ),
-                );
-              }).toList(),
-              onChanged: (value) {
-                controller.selectedArea.value = value ?? '';
-              },
-            ),
-          ),
-        ),
-        SizedBox(height: isTablet ? 24 : 16),
-        // Ticket Action Buttons
-        Row(
+  // ---------------------------------------------------------------------------
+  // WELCOME CARD
+  // ---------------------------------------------------------------------------
+  Widget _welcomeCard() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => controller.toggleTicketView(true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: isTablet ? 18 : 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(isTablet ? 8 : 4),
-                  ),
-                ),
-                child: AppText(
-                  AppStrings.newTicket,
-                  style: AppTextStyle.titleSmall,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                  fontSize: isTablet ? 18 : null,
-                ),
-              ),
+            AppText(
+              AppStrings.weAreHappyToHelp,
+              style: AppTextStyle.bodyLarge,
+              fontWeight: FontWeight.w600,
             ),
-            SizedBox(width: isTablet ? 24 : 16),
-            TextButton(
-              onPressed: () => controller.toggleTicketView(false),
-              child: AppText(
-                AppStrings.existingTickets,
-                style: AppTextStyle.titleSmall,
-                color: Colors.blue,
-                fontSize: isTablet ? 18 : null,
-              ),
+            AppText(
+              AppStrings.selectSupportArea,
+              style: AppTextStyle.bodyMedium,
+              color: AppColors.textSecondary,
             ),
           ],
         ),
-        SizedBox(height: isTablet ? 32 : 24),
-        // Subject Field
-        AppText(
-          AppStrings.supportSubject,
-          style: AppTextStyle.labelLarge,
-          color: Colors.black87,
-          fontSize: isTablet ? 18 : null,
-        ),
-        SizedBox(height: isTablet ? 12 : 8),
-        TextField(
-          controller: controller.subjectController,
-          style: TextStyle(fontSize: isTablet ? 18 : null),
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(isTablet ? 8 : 4),
-            ),
-            contentPadding: EdgeInsets.all(isTablet ? 16 : 12),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // TOGGLE TABS
+  // ---------------------------------------------------------------------------
+  Widget _toggleTabs(bool isTablet) {
+    return Row(
+      children: [
+        Expanded(
+          child: _tabButton(
+            label: AppStrings.newTicket,
+            active: controller.isNewTicket.value,
+            onTap: () => controller.toggleTicketView(true),
           ),
         ),
-        SizedBox(height: isTablet ? 24 : 16),
-        // Details Field
-        AppText(
-          AppStrings.details,
-          style: AppTextStyle.labelLarge,
-          color: Colors.black87,
-          fontSize: isTablet ? 18 : null,
-        ),
-        SizedBox(height: isTablet ? 12 : 8),
-        TextField(
-          controller: controller.detailsController,
-          style: TextStyle(fontSize: isTablet ? 18 : null),
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(isTablet ? 8 : 4),
-            ),
-            contentPadding: EdgeInsets.all(isTablet ? 16 : 12),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _tabButton(
+            label: AppStrings.existingTickets,
+            active: !controller.isNewTicket.value,
+            onTap: () => controller.toggleTicketView(false),
           ),
-          maxLines: isTablet ? 7 : 5,
         ),
-        SizedBox(height: isTablet ? 32 : 24),
-        // Security Code Section
-        Row(
+      ],
+    );
+  }
+
+  Widget _tabButton({
+    required String label,
+    required bool active,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: active ? AppColors.primary : Colors.grey.shade200,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: AppText(
+          label,
+          style: AppTextStyle.titleSmall,
+          fontWeight: FontWeight.w600,
+          color: active ? Colors.white : Colors.black87,
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // NEW TICKET CARD
+  // ---------------------------------------------------------------------------
+  Widget _newTicketCard(bool isTablet) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: EdgeInsets.all(isTablet ? 28 : 20),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Security Code Image
-            Obx(
-              () => Container(
-                width: isTablet ? 160 : 120,
-                height: isTablet ? 70 : 50,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.red, width: 2),
-                  borderRadius: BorderRadius.circular(isTablet ? 8 : 4),
-                  color: Colors.grey[100],
-                ),
-                child: Center(
-                  child: AppText(
-                    controller.securityCodeImage.value,
-                    style: AppTextStyle.titleMedium,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                    fontSize: isTablet ? 24 : null,
-                  ),
-                ),
-              ),
+            _dropdownField(),
+            const SizedBox(height: 20),
+            _textField(
+              label: AppStrings.supportSubject,
+              controller: controller.subjectController,
             ),
-            SizedBox(width: isTablet ? 16 : 12),
-            // Refresh Link
-            Padding(
-              padding: EdgeInsets.only(top: isTablet ? 24 : 16),
-              child: TextButton(
-                onPressed: controller.refreshSecurityCode,
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: AppText(
-                  AppStrings.refreshSecurityCode,
-                  style: AppTextStyle.bodyMedium,
-                  color: Colors.blue,
-                  fontSize: isTablet ? 18 : null,
-                ),
-              ),
+            const SizedBox(height: 20),
+            _textField(
+              label: AppStrings.details,
+              controller: controller.detailsController,
+              maxLines: isTablet ? 6 : 4,
             ),
+            const SizedBox(height: 24),
+            _captchaSection(isTablet),
+            const SizedBox(height: 24),
+            _submitButton(isTablet),
           ],
         ),
-        SizedBox(height: isTablet ? 16 : 12),
-        // Security Code Input
-        AppText(
-          AppStrings.enterSecurityCode,
-          style: AppTextStyle.labelLarge,
-          color: Colors.black87,
-          fontSize: isTablet ? 18 : null,
-        ),
-        SizedBox(height: isTablet ? 12 : 8),
-        TextField(
-          controller: controller.securityCodeController,
-          style: TextStyle(fontSize: isTablet ? 18 : null),
-          decoration: InputDecoration(
-            hintText: AppStrings.enterSecurityCode,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(isTablet ? 8 : 4),
-            ),
-            contentPadding: EdgeInsets.all(isTablet ? 16 : 12),
+      ),
+    );
+  }
+
+  Widget _dropdownField() {
+    return Obx(
+          () => DropdownButtonFormField<String>(
+        value: controller.selectedArea.value.isEmpty
+            ? null
+            : controller.selectedArea.value,
+        decoration: InputDecoration(
+          labelText: AppStrings.area,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
-        SizedBox(height: isTablet ? 40 : 32),
-        // Create Support Ticket Button
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: controller.submitTicket,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(vertical: isTablet ? 20 : 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(isTablet ? 8 : 4),
-              ),
+        items: controller.supportAreas
+            .map(
+              (e) => DropdownMenuItem<String>(
+            value: e,
+            child: Text(e),
+          ),
+        )
+            .toList(),
+        onChanged: (v) => controller.selectedArea.value = v ?? '',
+      ),
+    );
+  }
+
+  Widget _textField({
+    required String label,
+    required TextEditingController controller,
+    int maxLines = 1,
+  }) {
+    return TextField(
+      controller: controller,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        labelText: label,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    );
+  }
+
+  Widget _captchaSection(bool isTablet) {
+    return Row(
+      children: [
+        Obx(
+              () => Container(
+            width: isTablet ? 160 : 120,
+            height: isTablet ? 60 : 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: Colors.grey.shade200,
             ),
             child: AppText(
-              AppStrings.createSupportTicket,
-              style: AppTextStyle.titleSmall,
+              controller.securityCodeImage.value,
+              style: AppTextStyle.titleMedium,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
-              fontSize: isTablet ? 18 : null,
             ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        TextButton(
+          onPressed: controller.refreshSecurityCode,
+          child: AppText(
+            AppStrings.refreshSecurityCode,
+            color: AppColors.primary,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildExistingTickets(BuildContext context, {required bool isTablet}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Ticket Action Buttons
-        Row(
-          children: [
-            TextButton(
-              onPressed: () => controller.toggleTicketView(true),
-              child: AppText(
-                AppStrings.newTicket,
-                style: AppTextStyle.titleSmall,
-                color: Colors.blue,
-                fontSize: isTablet ? 18 : null,
-              ),
-            ),
-            SizedBox(width: isTablet ? 24 : 16),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => controller.toggleTicketView(false),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: isTablet ? 18 : 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(isTablet ? 8 : 4),
-                  ),
-                ),
-                child: AppText(
-                  AppStrings.existingTickets,
-                  style: AppTextStyle.titleSmall,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                  fontSize: isTablet ? 18 : null,
-                ),
-              ),
-            ),
-          ],
+  Widget _submitButton(bool isTablet) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: controller.submitTicket,
+        style: ElevatedButton.styleFrom(
+          padding: EdgeInsets.symmetric(vertical: isTablet ? 18 : 14),
+          backgroundColor: AppColors.primary,
+          shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        SizedBox(height: isTablet ? 32 : 24),
-        // Tickets List
-        if (controller.supportTickets.isEmpty)
-          Center(
-            child: Padding(
-              padding: EdgeInsets.all(isTablet ? 48 : 24),
-              child: AppText(
-                AppStrings.noSupportTicketsFound,
-                style: AppTextStyle.bodyLarge,
-                color: Colors.grey,
-                fontSize: isTablet ? 20 : null,
+        child: AppText(
+          AppStrings.createSupportTicket,
+          style: AppTextStyle.titleMedium,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // TICKET LIST
+  // ---------------------------------------------------------------------------
+  Widget _ticketList(bool isTablet) {
+    if (controller.supportTickets.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: AppText(
+            AppStrings.noSupportTicketsFound,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: controller.supportTickets.map((ticket) {
+        final isOpen = ticket['status'] == 'Open';
+
+        return Container(
+          margin: EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
               ),
-            ),
-          )
-        else
-          ...controller.supportTickets.map(
-            (ticket) => Card(
-              margin: EdgeInsets.only(bottom: isTablet ? 16 : 12),
-              child: ListTile(
-                leading: Icon(Icons.support_agent, size: isTablet ? 32 : null),
-                title: AppText(
-                  ticket['subject'] ?? '',
-                  style: AppTextStyle.bodyMedium,
-                  fontSize: isTablet ? 18 : null,
-                ),
-                subtitle: AppText(
-                  ticket['date'] ?? '',
-                  style: AppTextStyle.bodySmall,
-                  fontSize: isTablet ? 16 : null,
-                ),
-                trailing: Chip(
-                  label: AppText(
-                    ticket['status'] ?? '',
-                    style: AppTextStyle.bodySmall,
-                    fontSize: isTablet ? 16 : null,
-                  ),
-                  backgroundColor: ticket['status'] == 'Open'
-                      ? Colors.orange.withValues(alpha: 0.2)
-                      : Colors.green.withValues(alpha: 0.2),
-                ),
+            ],
+          ),
+          child: ListTile(
+            leading: const Icon(Icons.support_agent),
+            title: AppText(ticket['subject'] ?? ''),
+            subtitle: AppText(ticket['date'] ?? ''),
+            trailing: Container(
+              padding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: isOpen
+                    ? Colors.orange.withOpacity(0.15)
+                    : Colors.green.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: AppText(
+                ticket['status'] ?? '',
+                fontWeight: FontWeight.bold,
+                color: isOpen ? Colors.orange : Colors.green,
               ),
             ),
           ),
-      ],
+        );
+      }).toList(),
     );
   }
 }

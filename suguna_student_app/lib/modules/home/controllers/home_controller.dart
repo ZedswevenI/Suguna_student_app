@@ -25,6 +25,11 @@ class HomeController extends GetxController {
     router.go(AppRoutes.myProfile);
   }
 
+  // Navigation methods
+  void navigateToAssessments() {
+    router.go(AppRoutes.myAssessments);
+  }
+
   void navigateToMyTimetable() {
     router.go(AppRoutes.myTimetable);
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get/get_connect/http/src/utils/utils.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
@@ -40,8 +41,6 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
         children: [
           // Header Section
           _buildHeader(context, isTablet: false),
-          // Title Section
-          _buildTitle(context, isTablet: false),
           // Attendance Records
           if (controller.attendanceByDate.isEmpty)
             const Padding(
@@ -79,8 +78,6 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
             children: [
               // Header Section
               _buildHeader(context, isTablet: true),
-              // Title Section
-              _buildTitle(context, isTablet: true),
               // Attendance Records
               if (controller.attendanceByDate.isEmpty)
                 Padding(
@@ -278,173 +275,206 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
     );
   }
 
-  Widget _buildTitle(BuildContext context, {required bool isTablet}) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: isTablet ? 32 : 16),
-      child: RichText(
-        textAlign: TextAlign.center,
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: 'my',
-              style: TextStyle(
-                fontSize: isTablet ? 32 : 24,
-                fontStyle: FontStyle.italic,
-                color: Colors.grey[800],
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            TextSpan(
-              text: 'ATTENDANCE',
-              style: TextStyle(
-                fontSize: isTablet ? 40 : 28,
-                fontWeight: FontWeight.bold,
-                color: AppColors.accent,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildDateGroup(
-    BuildContext context,
-    String date,
-    List<Map<String, dynamic>> attendanceRecords, {
-    required bool isTablet,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Date Header
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            vertical: isTablet ? 16 : 12,
-            horizontal: isTablet ? 32 : 16,
-          ),
-          color: AppColors.primary,
-          child: Text(
-            date,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: isTablet ? 20 : 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
+      BuildContext context,
+      String date,
+      List<Map<String, dynamic>> attendanceRecords, {
+        required bool isTablet,
+      }) {
+    return Padding(
+      padding: EdgeInsets.only(
+        top: isTablet ? 24 : 16,
+        bottom: isTablet ? 16 : 2,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Date pill
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isTablet ? 32 : 16,
+            ),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                vertical: isTablet ? 10 : 8,
+                horizontal: isTablet ? 20 : 16,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Text(
+                date,
+                style: TextStyle(
+                  fontSize: isTablet ? 18 : 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
             ),
           ),
-        ),
-        // Attendance Entries
-        Padding(
-          padding: EdgeInsets.all(isTablet ? 32 : 16),
-          child: Column(
-            children: [
-              ...attendanceRecords.map((record) {
+
+          const SizedBox(height: 12),
+
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isTablet ? 32 : 16,
+            ),
+            child: Column(
+              children: attendanceRecords.map((record) {
                 return _buildAttendanceEntry(
                   context,
                   record,
                   isTablet: isTablet,
                 );
-              }),
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusChip({
+    required bool isPresent,
+    required bool isTablet,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        vertical: isTablet ? 6 : 4,
+        horizontal: isTablet ? 14 : 12,
+      ),
+      decoration: BoxDecoration(
+        color: isPresent
+            ? Colors.green.withOpacity(0.15)
+            : Colors.red.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        isPresent ? AppStrings.present : AppStrings.absent,
+        style: TextStyle(
+          fontSize: isTablet ? 14 : 12,
+          fontWeight: FontWeight.w600,
+          color: isPresent ? Colors.green : Colors.red,
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildAttendanceEntry(
+      BuildContext context,
+      Map<String, dynamic> record, {
+        required bool isTablet,
+      }) {
+    final bool isPresent =
+        (record['status'] ?? '').toString().toLowerCase() == 'present';
+
+    return Container(
+      margin: EdgeInsets.only(bottom: isTablet ? 20 : 8),
+      padding: EdgeInsets.all(isTablet ? 20 : 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Faculty + Status
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _buildInfoRow(
+                  icon: Icons.person_outline,
+                  label: AppStrings.faculty,
+                  value: record['faculty'] ?? '',
+                  isTablet: isTablet,
+                  isBold: true,
+                ),
+              ),
+              _buildInfoRow(
+                icon: Icons.access_time,
+                label: AppStrings.time,
+                value: record['time'] ?? '',
+                isTablet: isTablet,
+              )
             ],
           ),
+
+          const SizedBox(height: 12),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: _buildInfoRow(
+                  icon: Icons.location_on_outlined,
+                  label: AppStrings.venue,
+                  value: record['venue'] ?? '',
+                  isTablet: isTablet,
+                ),
+              ),
+              _buildStatusChip(
+                isPresent: isPresent,
+                isTablet: isTablet,
+              ),
+            ],
+          )
+
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow({
+    required IconData icon,
+    required String label,
+    required String value,
+    required bool isTablet,
+    bool isBold = false,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          size: isTablet ? 20 : 18,
+          color: Colors.grey[600],
         ),
-        SizedBox(height: isTablet ? 24 : 16),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+
+              label,
+              style: TextStyle(
+                fontSize: isTablet ? 14 : 12,
+                color: Colors.grey[600],
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: isTablet ? 16 : 14,
+                fontWeight:
+                isBold ? FontWeight.w600 : FontWeight.normal,
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
 
-  Widget _buildAttendanceEntry(
-    BuildContext context,
-    Map<String, dynamic> record, {
-    required bool isTablet,
-  }) {
-    return Container(
-      margin: EdgeInsets.only(bottom: isTablet ? 20 : 16),
-      padding: EdgeInsets.all(isTablet ? 24 : 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.grey[300]!),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _buildInfoItem(
-                context,
-                label: AppStrings.faculty,
-                value: record['faculty'] ?? '',
-                isBold: true,
-                isTablet: isTablet,
-              ),
-              SizedBox(width: isTablet ? 32 : 24),
-              _buildInfoItem(
-                context,
-                label: AppStrings.venue,
-                value: record['venue'] ?? '',
-                isBold: true,
-                isTablet: isTablet,
-              ),
-            ],
-          ),
-          SizedBox(height: isTablet ? 16 : 12),
-          Row(
-            children: [
-              _buildInfoItem(
-                context,
-                label: AppStrings.time,
-                value: record['time'] ?? '',
-                isTablet: isTablet,
-              ),
-              SizedBox(width: isTablet ? 32 : 24),
-              _buildInfoItem(
-                context,
-                label: AppStrings.presentAbsent,
-                value: record['status'] ?? AppStrings.na,
-                isRed: true,
-                isTablet: isTablet,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoItem(
-    BuildContext context, {
-    required String label,
-    required String value,
-    bool isBold = false,
-    bool isRed = false,
-    bool isTablet = false,
-  }) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: isTablet ? 16 : 12,
-              color: Colors.grey[600],
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: isTablet ? 18 : 14,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              color: isRed ? Colors.red : Colors.black87,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

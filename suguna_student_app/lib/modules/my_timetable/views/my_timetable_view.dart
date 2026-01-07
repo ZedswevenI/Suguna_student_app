@@ -5,6 +5,7 @@ import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
+import 'package:suguna_student_app/modules/component/student_header.dart';
 import 'package:suguna_student_app/modules/my_timetable/controllers/my_timetable_controller.dart';
 
 class MyTimetableView extends GetView<MyTimetableController> {
@@ -40,21 +41,8 @@ class MyTimetableView extends GetView<MyTimetableController> {
           // Student Information Section
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
             child: _buildStudentInfo(context, isTablet: false),
-          ),
-          // Title Section
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: AppText(
-              AppStrings.myTimetableTitle,
-              style: AppTextStyle.headlineMedium,
-              textAlign: TextAlign.center,
-              fontWeight: FontWeight.bold,
-              color: AppColors.accent,
-              fontSize: 28,
-            ),
           ),
           // Date Selection Buttons
           Padding(
@@ -107,19 +95,6 @@ class MyTimetableView extends GetView<MyTimetableController> {
                 ),
                 child: _buildStudentInfo(context, isTablet: true),
               ),
-              // Title Section
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: AppText(
-                  AppStrings.myTimetableTitle,
-                  style: AppTextStyle.headlineMedium,
-                  textAlign: TextAlign.center,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.accent,
-                  fontSize: 36,
-                ),
-              ),
               // Date Selection Buttons
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -161,187 +136,70 @@ class MyTimetableView extends GetView<MyTimetableController> {
   }
 
   Widget _buildStudentInfo(BuildContext context, {required bool isTablet}) {
-    if (isTablet) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.grey[200],
-              border: Border.all(color: AppColors.accentLight, width: 2),
-            ),
-            child: Icon(Icons.school, size: 45, color: AppColors.accent),
-          ),
-          const SizedBox(width: 24),
-          Obx(
-            () => AppText(
-              controller.studentName.value,
-              style: AppTextStyle.titleLarge,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-              fontSize: 22,
-            ),
-          ),
-          const SizedBox(width: 48),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppText(
-                AppStrings.enrolmentNo,
-                style: AppTextStyle.labelMedium,
-                color: Colors.grey[600],
-                fontSize: 16,
-              ),
-              const SizedBox(height: 4),
-              Obx(
-                () => AppText(
-                  controller.enrolmentNo.value,
-                  style: AppTextStyle.bodyLarge,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black87,
-                  fontSize: 18,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 48),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppText(
-                AppStrings.batchCode,
-                style: AppTextStyle.labelMedium,
-                color: Colors.grey[600],
-                fontSize: 16,
-              ),
-              const SizedBox(height: 4),
-              Obx(
-                () => AppText(
-                  controller.batchCode.value,
-                  style: AppTextStyle.bodyLarge,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black87,
-                  fontSize: 18,
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
-    } else {
-      return Column(
-        children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.grey[200],
-              border: Border.all(color: AppColors.accentLight, width: 2),
-            ),
-            child: Icon(Icons.school, size: 35, color: AppColors.accent),
-          ),
-          const SizedBox(height: 12),
-          Obx(
-            () => AppText(
-              controller.studentName.value,
-              style: AppTextStyle.titleMedium,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(
-                    AppStrings.enrolmentNo,
-                    style: AppTextStyle.labelSmall,
-                    color: Colors.grey[600],
-                  ),
-                  const SizedBox(height: 4),
-                  Obx(
-                    () => AppText(
-                      controller.enrolmentNo.value,
-                      style: AppTextStyle.bodyMedium,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 24),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(
-                    AppStrings.batchCode,
-                    style: AppTextStyle.labelSmall,
-                    color: Colors.grey[600],
-                  ),
-                  const SizedBox(height: 4),
-                  Obx(
-                    () => AppText(
-                      controller.batchCode.value,
-                      style: AppTextStyle.bodyMedium,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      );
-    }
+    return StudentHeader(isTablet: isTablet);
   }
 
   Widget _buildDateButtons(BuildContext context, {required bool isTablet}) {
-    return Row(
-      children: [
-        ...controller.availableDates.asMap().entries.map((entry) {
-          final index = entry.key;
-          final date = entry.value;
+   return SizedBox(
+      height: isTablet ? 90 : 72,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: controller.availableDates.length,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        itemBuilder: (context, index) {
+          final date = controller.availableDates[index];
           final isSelected = controller.selectedDateIndex.value == index;
-          return Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(
-                right: index < controller.availableDates.length - 1
-                    ? (isTablet ? 16 : 12)
-                    : 0,
-              ),
-              child: ElevatedButton(
-                onPressed: () => controller.selectDate(index),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isSelected
-                      ? (index == 0 ? AppColors.success : AppColors.info)
-                      : Colors.grey[300],
-                  foregroundColor: isSelected ? Colors.white : Colors.black87,
-                  padding: EdgeInsets.symmetric(vertical: isTablet ? 20 : 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+
+          return Padding(
+            padding: EdgeInsets.only(right: isTablet ? 16 : 12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => controller.selectDate(index),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                width: isTablet ? 120 : 100,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? (index == 0
+                      ? AppColors.success
+                      : AppColors.info)
+                      : Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: isSelected
+                      ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 6,
+                      offset: const Offset(0, 3),
+                    )
+                  ]
+                      : [],
                 ),
-                child: AppText(
-                  date['label'] ?? '',
-                  style: isTablet
-                      ? AppTextStyle.titleMedium
-                      : AppTextStyle.titleSmall,
-                  fontWeight: FontWeight.w500,
-                  fontSize: isTablet ? 16 : null,
+                alignment: Alignment.center,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AppText(
+                      date['date'] ?? '', // Mon, Tue
+                      style: AppTextStyle.bodySmall,
+                      color: isSelected ? Colors.white70 : Colors.black54,
+                    ),
+                    const SizedBox(height: 4),
+                    AppText(
+                      date['label'] ?? '', // 12 Jan=
+                      style: isTablet
+                          ? AppTextStyle.titleMedium
+                          : AppTextStyle.titleSmall,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected ? Colors.white : Colors.black87,
+                    ),
+                  ],
                 ),
               ),
             ),
           );
-        }),
-      ],
+        },
+      ),
     );
   }
 

@@ -2,28 +2,23 @@ import 'package:get/get.dart';
 
 class MyPerformanceReportController extends GetxController {
   var isLoading = false.obs;
-  var performanceData = <Map<String, dynamic>>[].obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    loadPerformanceData();
-  }
+  var subjects = [
+    "Mathematics",
+    "Science",
+    "English",
+    "Overall",
+  ];
 
-  Future<void> loadPerformanceData() async {
-    isLoading.value = true;
-    try {
-      // TODO: Implement API call to load performance report
-      await Future.delayed(const Duration(seconds: 1));
-      performanceData.value = [
-        {'subject': 'Math', 'score': 85, 'grade': 'A'},
-        {'subject': 'Science', 'score': 90, 'grade': 'A+'},
-      ];
-    } catch (e) {
-      Get.snackbar('Error', 'Failed to load performance report');
-    } finally {
-      isLoading.value = false;
-    }
-  }
+  var selectedSubjectIndex = 0.obs;
+
+  Map<String, dynamic> get selectedReport => {
+    "date": "Tue 1 Jul 2025",
+    "title": "Rational Numbers",
+    "description": "Class - 08 Maths Chap Test",
+    "subject": subjects[selectedSubjectIndex.value],
+    "myScore": "32 / 60",
+    "highest": "60",
+    "average": "47.59",
+  };
 }
-

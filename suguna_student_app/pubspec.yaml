@@ -36,7 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   
   # State Management
-  get: ^4.6.6
+  get: ^4.7.3
   
   # Routing
   go_router: ^14.2.7

@@ -43,11 +43,6 @@ class MyProfileView extends GetView<MyProfileController> {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Column(
               children: [
-                // Title
-                AppText.headlineMedium(
-                  AppStrings.myProfileTitle,
-                  color: AppColors.accent,
-                ),
                 const SizedBox(height: 16),
                 // Student Icon
                 Container(

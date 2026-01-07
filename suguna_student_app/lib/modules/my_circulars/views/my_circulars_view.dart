@@ -41,8 +41,6 @@ class MyCircularsView extends GetView<MyCircularsController> {
         children: [
           // Header Section
           _buildHeader(context, isTablet: false),
-          // Title Section
-          _buildTitle(context, isTablet: false),
           // Circulars Content
           if (controller.circularsByDate.isEmpty)
             const Padding(
@@ -80,8 +78,6 @@ class MyCircularsView extends GetView<MyCircularsController> {
             children: [
               // Header Section
               _buildHeader(context, isTablet: true),
-              // Title Section
-              _buildTitle(context, isTablet: true),
               // Circulars Content
               if (controller.circularsByDate.isEmpty)
                 Padding(
@@ -282,86 +278,73 @@ class MyCircularsView extends GetView<MyCircularsController> {
     );
   }
 
-  Widget _buildTitle(BuildContext context, {required bool isTablet}) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: isTablet ? 32 : 16),
-      child: AppRichText(
-        textAlign: TextAlign.center,
-        spans: [
-          AppTextSpan(
-            text: 'my',
-            style: AppTextStyle.headlineMedium,
-            color: AppColors.textPrimary,
+
+  Widget _buildDateGroup(
+      BuildContext context,
+      String date,
+      List<Map<String, dynamic>> circulars, {
+        required bool isTablet,
+      }) {
+    return Padding(
+      padding: EdgeInsets.only(
+        top: isTablet ? 24 : 16,
+        bottom: isTablet ? 16 : 12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Date header (modern pill)
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isTablet ? 32 : 16,
+            ),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                vertical: isTablet ? 10 : 8,
+                horizontal: isTablet ? 20 : 16,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: AppText(
+                date,
+                style: AppTextStyle.titleMedium,
+                color: AppColors.primary,
+                fontSize: isTablet ? 18 : null,
+              ),
+            ),
           ),
-          AppTextSpan(
-            text: 'CIRCULAR',
-            style: AppTextStyle.headlineMedium,
-            color: AppColors.accent,
+
+          const SizedBox(height: 12),
+
+          Padding(
+            padding: EdgeInsets.only(
+              left: isTablet ? 40 : 20,
+              right: isTablet ? 40 : 16,
+            ),
+            child: Column(
+              children: circulars.asMap().entries.map((entry) {
+                return _buildCircularEntry(
+                  context,
+                  entry.value,
+                  isLast: entry.key == circulars.length - 1,
+                  isTablet: isTablet,
+                );
+              }).toList(),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDateGroup(
-    BuildContext context,
-    String date,
-    List<Map<String, dynamic>> circulars, {
-    required bool isTablet,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Date Header
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            vertical: isTablet ? 16 : 12,
-            horizontal: isTablet ? 32 : 16,
-          ),
-          color: AppColors.primary,
-          child: AppText(
-            date,
-            style: AppTextStyle.titleMedium,
-            textAlign: TextAlign.center,
-            color: AppColors.textWhite,
-            fontSize: isTablet ? 20 : null,
-          ),
-        ),
-        // Circular Entries
-        Padding(
-          padding: EdgeInsets.only(
-            left: isTablet ? 48 : 24,
-            right: isTablet ? 48 : 16,
-          ),
-          child: Column(
-            children: [
-              ...circulars.asMap().entries.map((entry) {
-                final index = entry.key;
-                final circular = entry.value;
-                final isLast = index == circulars.length - 1;
-                return _buildCircularEntry(
-                  context,
-                  circular,
-                  showTimeline: !isLast,
-                  isTablet: isTablet,
-                );
-              }),
-            ],
-          ),
-        ),
-        SizedBox(height: isTablet ? 24 : 16),
-      ],
-    );
-  }
-
   Widget _buildCircularEntry(
-    BuildContext context,
-    Map<String, dynamic> circular, {
-    required bool showTimeline,
-    required bool isTablet,
-  }) {
+      BuildContext context,
+      Map<String, dynamic> circular, {
+        required bool isLast,
+        required bool isTablet,
+      }) {
     final circularId = circular['id']?.toString() ?? '';
     if (circularId.isEmpty) return const SizedBox.shrink();
 
@@ -371,46 +354,72 @@ class MyCircularsView extends GetView<MyCircularsController> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Timeline line
-          SizedBox(
-            width: 2,
-            child: Column(
-              children: [
-                Container(width: 2, height: 40, color: Colors.grey[300]),
-                if (showTimeline)
-                  Container(width: 2, height: 60, color: Colors.grey[300]),
-              ],
-            ),
+          // Timeline + dot
+          Column(
+            children: [
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isRead
+                      ? Colors.green
+                      : AppColors.primary,
+                ),
+              ),
+              if (!isLast)
+                Container(
+                  width: 2,
+                  height: isTablet ? 110 : 90,
+                  color: Colors.grey.shade300,
+                ),
+            ],
           ),
+
           const SizedBox(width: 16),
-          // Circular content
+
+          // Card
           Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: isTablet ? 28 : 20),
+            child: Container(
+              margin: EdgeInsets.only(
+                bottom: isTablet ? 24 : 16,
+              ),
+              padding: EdgeInsets.all(isTablet ? 20 : 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Description
                   AppText(
-                    circular['description']?.toString() ??
+                    circular['description'] ??
                         AppStrings.description,
                     style: AppTextStyle.bodyMedium,
-                    color: AppColors.textPrimary,
                     fontSize: isTablet ? 18 : null,
+                    color: AppColors.textPrimary,
                   ),
-                  SizedBox(height: isTablet ? 16 : 12),
-                  // Mark as Read checkbox
+
+                  const SizedBox(height: 12),
+
                   Row(
                     children: [
                       Checkbox(
                         value: isRead,
-                        onChanged: (value) {
+                        onChanged: (_) {
                           controller.toggleReadStatus(circularId);
                         },
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                      const SizedBox(width: 4),
                       GestureDetector(
                         onTap: () {
                           controller.toggleReadStatus(circularId);
@@ -418,8 +427,10 @@ class MyCircularsView extends GetView<MyCircularsController> {
                         child: AppText(
                           AppStrings.markAsRead,
                           style: AppTextStyle.bodyMedium,
-                          color: AppColors.textSecondary,
-                          fontSize: isTablet ? 18 : null,
+                          fontSize: isTablet ? 16 : null,
+                          color: isRead
+                              ? Colors.green
+                              : AppColors.textSecondary,
                         ),
                       ),
                     ],
