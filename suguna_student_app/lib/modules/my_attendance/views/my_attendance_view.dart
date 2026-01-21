@@ -7,6 +7,7 @@ import 'package:suguna_student_app/core/utils/responsive_helper.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_attendance/controllers/my_attendance_controller.dart';
+import '../../my_profile/views/my_profile_view.dart';
 
 class MyAttendanceView extends GetView<MyAttendanceController> {
   const MyAttendanceView({super.key});
@@ -35,243 +36,221 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
 
   // Mobile Layout
   Widget _buildMobileLayout(BuildContext context) {
-    return SingleChildScrollView(
+    return Center(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Section
-          _buildHeader(context, isTablet: false),
-          // Attendance Records
-          if (controller.attendanceByDate.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(
-                child: AppText(
-                  AppStrings.noAttendanceRecords,
-                  style: AppTextStyle.bodyLarge,
-                  color: Colors.grey,
-                ),
-              ),
-            )
-          else
-            ...controller.attendanceByDate.entries.map((entry) {
-              return _buildDateGroup(
-                context,
-                entry.key,
-                entry.value,
-                isTablet: false,
-              );
-            }),
+          /// 👇 TAB BAR
+          _buildTabBar(isTablet: false),
+
+          /// 👇 TAB CONTENT
+          Expanded(
+            child: _buildTabView(isTablet: false,context: context),
+          ),
         ],
       ),
     );
   }
 
-  // Tablet/iPad Layout
-  Widget _buildTabletLayout(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1200),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Section
-              _buildHeader(context, isTablet: true),
-              // Attendance Records
-              if (controller.attendanceByDate.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(48),
-                  child: Center(
-                    child: AppText(
-                      AppStrings.noAttendanceRecords,
-                      style: AppTextStyle.bodyLarge,
-                      color: Colors.grey,
-                      fontSize: 20,
-                    ),
-                  ),
-                )
-              else
-                ...controller.attendanceByDate.entries.map((entry) {
-                  return _buildDateGroup(
-                    context,
-                    entry.key,
-                    entry.value,
-                    isTablet: true,
-                  );
-                }),
-            ],
+
+
+  Widget _buildTabView({required bool isTablet,required BuildContext context}) {
+    return Obx(() {
+      return IndexedStack(
+        index: controller.selectedTab.value,
+        children: [
+          _buildAttendanceReportTab(isTablet: isTablet,context: context),
+          _buildAttendancePercentageTab(isTablet: isTablet),
+        ],
+      );
+    });
+  }
+
+  Widget _buildAttendancePercentageTab({required bool isTablet}) {
+    final total = controller.attendanceByDate.values
+        .fold<int>(0, (sum, list) => sum + list.length);
+
+    final present = controller.attendanceByDate.values
+        .expand((list) => list)
+        .where((e) =>
+    (e['status'] ?? '').toString().toLowerCase() == 'present')
+        .length;
+
+    final percent = total == 0 ? 0 : (present / total) * 100;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(isTablet ? 32 : 8),
+      child: Container(
+        padding: EdgeInsets.all(isTablet ? 32 : 9),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 12,
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Icon(Icons.percent,
+                size: isTablet ? 64 : 48,
+                color: AppColors.primary),
+            const SizedBox(height: 12),
+            Text(
+              '${percent.toStringAsFixed(1)}%',
+              style: TextStyle(
+                fontSize: isTablet ? 42 : 32,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(
+              value: percent / 100,
+              minHeight: 10,
+              backgroundColor: Colors.grey[200],
+              valueColor:
+              AlwaysStoppedAnimation(AppColors.primary),
+            ),
+            const SizedBox(height: 24),
+            _summaryRow('Total Classes', total.toString()),
+            _summaryRow('Present', present.toString()),
+            _summaryRow('Absent', (total - present).toString()),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  Widget _summaryRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.grey)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Widget _buildAttendanceReportTab({required bool isTablet,required BuildContext context}) {
+    if (controller.attendanceByDate.isEmpty) {
+      return Center(
+        child: AppText(
+          AppStrings.noAttendanceRecords,
+          style: AppTextStyle.bodyLarge,
+          color: Colors.grey,
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      child: Column(
+        children: controller.attendanceByDate.entries.map((entry) {
+          return _buildDateGroup(
+            context,
+            entry.key,
+            entry.value,
+            isTablet: isTablet,
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+
+
+
+  Widget _buildTabBar({required bool isTablet}) {
+    return Obx(() {
+      return Container(
+        margin: EdgeInsets.symmetric(
+          horizontal: isTablet ? 32 : 16,
+          vertical: 8,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.grey[200],
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Row(
+          children: [
+            _tabItem(
+              title: 'Report',
+              index: 0,
+              isTablet: isTablet,
+            ),
+            _tabItem(
+              title: 'Percentage',
+              index: 1,
+              isTablet: isTablet,
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _tabItem({
+    required String title,
+    required int index,
+    required bool isTablet,
+  }) {
+    final isSelected = controller.selectedTab.value == index;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => controller.selectedTab.value = index,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            vertical: isTablet ? 14 : 10,
+          ),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Center(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: isTablet ? 16 : 14,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? Colors.white : Colors.grey[700],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, {required bool isTablet}) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isTablet ? 32 : 16),
-      child: isTablet
-          ? Row(
-              children: [
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.backgroundLight,
-                    border: Border.all(color: Colors.lightBlue[300]!, width: 2),
-                  ),
-                  child: Icon(Icons.school, size: 45, color: AppColors.accent),
-                ),
-                const SizedBox(width: 24),
-                Expanded(
-                  child: Obx(
-                    () => AppText(
-                      controller.studentName.value,
-                      style: AppTextStyle.titleLarge,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                      fontSize: 22,
-                    ),
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    AppText(
-                      AppStrings.enrolmentNo,
-                      style: AppTextStyle.labelMedium,
-                      color: Colors.grey[600],
-                      fontSize: 16,
-                    ),
-                    const SizedBox(height: 4),
-                    Obx(
-                      () => AppText(
-                        controller.enrolmentNo.value,
-                        style: AppTextStyle.bodyLarge,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 32),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    AppText(
-                      AppStrings.batchCode,
-                      style: AppTextStyle.labelMedium,
-                      color: Colors.grey[600],
-                      fontSize: 16,
-                    ),
-                    const SizedBox(height: 4),
-                    Obx(
-                      () => AppText(
-                        controller.batchCode.value,
-                        style: AppTextStyle.bodyLarge,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.backgroundLight,
-                        border: Border.all(
-                          color: AppColors.accentLight,
-                          width: 2,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.school,
-                        size: 35,
-                        color: AppColors.accent,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Obx(
-                        () => Text(
-                          controller.studentName.value,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppStrings.enrolmentNo,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Obx(
-                          () => Text(
-                            controller.enrolmentNo.value,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          AppStrings.batchCode,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Obx(
-                          () => Text(
-                            controller.batchCode.value,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
+
+  // Tablet/iPad Layout
+  Widget _buildTabletLayout(BuildContext context) {
+    return Center(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// 👇 TAB BAR
+          _buildTabBar(isTablet: true),
+
+          /// 👇 TAB CONTENT
+          Expanded(
+            child: _buildTabView(isTablet: true,context: context),
+          ),
+        ],
+      ),
     );
   }
 

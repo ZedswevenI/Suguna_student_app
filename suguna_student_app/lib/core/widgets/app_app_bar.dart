@@ -9,12 +9,14 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBackPressed;
   final List<Widget>? actions;
   final Widget? leading;
+  final PreferredSizeWidget? bottom;
   final bool centerTitle;
 
   const AppAppBar({
     super.key,
     required this.title,
     this.showBackButton = true,
+    this.bottom,
     this.onBackPressed,
     this.actions,
     this.leading,
@@ -36,6 +38,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: AppColors.textWhite,
       centerTitle: centerTitle,
       elevation: 0,
+      bottom: bottom,
       leading:
           leading ??
           (showBackButton
@@ -44,7 +47,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                   onPressed:
                       onBackPressed ??
                       () {
-                        context.go(AppRoutes.home);
+                        context.pop();
                       },
                 )
               : null),

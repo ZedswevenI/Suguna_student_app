@@ -4,12 +4,16 @@ import 'package:suguna_student_app/modules/assesement/bindings/assesement_bindin
 import 'package:suguna_student_app/modules/assesement/views/assessment_list_screen.dart';
 import 'package:suguna_student_app/modules/auth/bindings/login_binding.dart';
 import 'package:suguna_student_app/modules/auth/views/login_view.dart';
+import 'package:suguna_student_app/modules/bookmarked_question_view/bindings/bookmarked_questions_bindings.dart';
+import 'package:suguna_student_app/modules/bookmarked_question_view/views/bookmarked_questions_view.dart';
+import 'package:suguna_student_app/modules/bookmarked_question_view/views/question_details_view.dart';
 import 'package:suguna_student_app/modules/home/bindings/home_binding.dart';
 import 'package:suguna_student_app/modules/home/views/home_view.dart';
 import 'package:suguna_student_app/modules/my_attendance/bindings/my_attendance_binding.dart';
 import 'package:suguna_student_app/modules/my_attendance/views/my_attendance_view.dart';
 import 'package:suguna_student_app/modules/my_circulars/bindings/my_circulars_binding.dart';
 import 'package:suguna_student_app/modules/my_circulars/views/my_circulars_view.dart';
+import 'package:suguna_student_app/modules/my_circulars/views/view_circulars.dart';
 import 'package:suguna_student_app/modules/my_feedback/bindings/my_feedback_binding.dart';
 import 'package:suguna_student_app/modules/my_feedback/views/my_feedback_view.dart';
 import 'package:suguna_student_app/modules/my_fiis/bindings/my_fiis_binding.dart';
@@ -22,10 +26,13 @@ import 'package:suguna_student_app/modules/my_timetable/bindings/my_timetable_bi
 import 'package:suguna_student_app/modules/my_timetable/views/my_timetable_view.dart';
 import 'package:suguna_student_app/modules/package_completion_report/bindings/package_completion_report_binding.dart';
 import 'package:suguna_student_app/modules/package_completion_report/views/package_completion_report_view.dart';
+import 'package:suguna_student_app/modules/student_activity/bindings/student_activity_bindings.dart';
+import 'package:suguna_student_app/modules/student_activity/views/student_activity_view.dart';
 import 'package:suguna_student_app/modules/support/bindings/support_binding.dart';
 import 'package:suguna_student_app/modules/support/views/support_view.dart';
 
 import '../../modules/assesement/views/questions_screen.dart';
+import '../../modules/package_completion_report/views/pdf_viewer_page.dart';
 
 class RouteConfig {
   static GoRouter get router => _router;
@@ -121,6 +128,47 @@ class RouteConfig {
         path: AppRoutes.mainAssessmentPage,
         builder: (context, state) {
           return const QuizQuestionPage();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.viewCirculars,
+        builder: (context, state) {
+          return const ViewCirculars();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.studentActivityView,
+        builder: (context, state) {
+          StudentActivityBindings().dependencies();
+          return const StudentActivityView();
+        },
+      ),
+
+      GoRoute(
+        path: '/pdf-viewer',
+        name: 'pdfViewer',
+        builder: (context, state) {
+          final filePath = state.extra as String;
+          return PdfViewerPage(
+            filePath: filePath,
+            title: 'Package Completion Report',
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.bookmarkedQuestionsView,
+        builder: (context, state) {
+          BookmarkedQuestionsBindings().dependencies();
+          return BookmarkedQuestionsView();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.questionDetailsView,
+        builder: (context, state) {
+          return QuestionDetailView();
         },
       ),
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
@@ -7,6 +8,8 @@ import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/component/student_header.dart';
 import 'package:suguna_student_app/modules/package_completion_report/controllers/package_completion_report_controller.dart';
+
+import '../../../core/routes/route_config.dart';
 
 class PackageCompletionReportView
     extends GetView<PackageCompletionReportController> {
@@ -48,7 +51,24 @@ class PackageCompletionReportView
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: controller.openCompletionReport,
+                onPressed: () async {
+                  final filePath =
+                  await controller.loadCompletionReportPdf();
+
+                  // if (!context.mounted) return;
+                  //
+                  // if (filePath == null) {
+                  //   ScaffoldMessenger.of(context).showSnackBar(
+                  //     const SnackBar(content: Text('Failed to load report')),
+                  //   );
+                  //   return;
+                  // }
+
+                  RouteConfig.router.pushNamed(
+                    'pdfViewer',
+                    extra: filePath,
+                  );
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1A237E), // Dark blue
                   foregroundColor: Colors.white,
@@ -89,7 +109,15 @@ class PackageCompletionReportView
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: controller.openCompletionReport,
+                    onPressed: () async {
+                      final filePath = await controller.openCompletionReport();
+                      print("Files ${filePath}");
+                      if (!context.mounted || filePath == null) return;
+                      context.push(
+                        '/pdf-viewer',
+                        extra: filePath,
+                      );
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1A237E), // Dark blue
                       foregroundColor: Colors.white,

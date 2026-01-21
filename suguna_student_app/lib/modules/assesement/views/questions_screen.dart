@@ -211,7 +211,7 @@ class QuizQuestionPage extends GetView<QuizQuestionController> {
       BuildContext context,
       QuizQuestionController controller,
   {
-    String text  = "Are you sure you want to exit the current quiz?"
+    String text  = "Are you sure you want to exit the current assessments?"
   }
       ) async {
     final result = await showDialog<bool>(
@@ -226,7 +226,7 @@ class QuizQuestionPage extends GetView<QuizQuestionController> {
             borderRadius: BorderRadius.circular(8),
           ),
           title: Text(
-            "Exit Quiz",
+            "Exit Assessments",
             style: TextStyle(fontSize: 18, color: AppColors.black),
           ),
           content: Text(
@@ -241,12 +241,12 @@ class QuizQuestionPage extends GetView<QuizQuestionController> {
               icon: Icon(
                 Icons.close,
                 size: 16,
-                color: AppColors.accent,
+                color: AppColors.textSecondary,
               ),
               label: Text(
                 "No",
                 style: TextStyle(
-                  color: AppColors.accent,
+                  color: AppColors.textSecondary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),

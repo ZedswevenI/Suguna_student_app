@@ -22,44 +22,53 @@ class HomeController extends GetxController {
 
   // Navigation methods
   void navigateToMyProfile() {
-    router.go(AppRoutes.myProfile);
+    router.push(AppRoutes.myProfile);
   }
 
   // Navigation methods
   void navigateToAssessments() {
-    router.go(AppRoutes.myAssessments);
+    router.push(AppRoutes.myAssessments);
+  }
+
+  // Navigation methods
+  void navigateToQuestions() {
+    router.push(AppRoutes.bookmarkedQuestionsView);
+  }
+
+  void navigateToActivities() {
+    router.push(AppRoutes.studentActivityView);
   }
 
   void navigateToMyTimetable() {
-    router.go(AppRoutes.myTimetable);
+    router.push(AppRoutes.myTimetable);
   }
 
   void navigateToMyCirculars() {
-    router.go(AppRoutes.myCirculars);
+    router.push(AppRoutes.myCirculars);
   }
 
   void navigateToMyAttendance() {
-    router.go(AppRoutes.myAttendance);
+    router.push(AppRoutes.myAttendance);
   }
 
   void navigateToMyPerformanceReport() {
-    router.go(AppRoutes.myPerformanceReport);
+    router.push(AppRoutes.myPerformanceReport);
   }
 
   void navigateToMyFiis() {
-    router.go(AppRoutes.myFiis);
+    router.push(AppRoutes.myFiis);
   }
 
   void navigateToSupport() {
-    router.go(AppRoutes.support);
+    router.push(AppRoutes.support);
   }
 
   void navigateToPackageCompletionReport() {
-    router.go(AppRoutes.packageCompletionReport);
+    router.push(AppRoutes.packageCompletionReport);
   }
 
   void navigateToMyFeedback() {
-    router.go(AppRoutes.myFeedback);
+    router.push(AppRoutes.myFeedback);
   }
 
   void showLogoutDialog(BuildContext context) {

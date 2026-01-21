@@ -48,7 +48,7 @@ class HomeView extends GetView<HomeController> {
                     subtitle: "Personal details",
                     icon: Icons.person_outline,
                     gradient: _gradBlue(),
-                    onTap: controller.navigateToAssessments,
+                    onTap: controller.navigateToMyProfile,
                   ),
                   _modernCard(
                     title: AppStrings.myTimetable,
@@ -56,6 +56,20 @@ class HomeView extends GetView<HomeController> {
                     icon: Icons.calendar_month_outlined,
                     gradient: _gradIndigo(),
                     onTap: controller.navigateToMyTimetable,
+                  ),
+                  _modernCard(
+                    title: AppStrings.bookmarkedQuestions,
+                    subtitle: "Daily schedule",
+                    icon: Icons.bookmark_added_outlined,
+                    gradient: _gradIndigo(),
+                    onTap: controller.navigateToQuestions,
+                  ),
+                  _modernCard(
+                    title: AppStrings.studentActivity,
+                    subtitle: "Track student activities",
+                    icon: Icons.games_sharp,
+                    gradient: _gradTeal(),
+                    onTap: controller.navigateToActivities,
                   ),
                   _modernCard(
                     title: AppStrings.myCirculars,
@@ -99,13 +113,13 @@ class HomeView extends GetView<HomeController> {
                     gradient: _gradOrange(),
                     onTap: controller.navigateToPackageCompletionReport,
                   ),
-                  _modernCard(
-                    title: AppStrings.myFeedback,
-                    subtitle: "Your feedback",
-                    icon: Icons.feedback_outlined,
-                    gradient: _gradTeal(),
-                    onTap: controller.navigateToMyFeedback,
-                  ),
+                  // _modernCard(
+                  //   title: AppStrings.myFeedback,
+                  //   subtitle: "Your feedback",
+                  //   icon: Icons.feedback_outlined,
+                  //   gradient: _gradTeal(),
+                  //   onTap: controller.navigateToMyFeedback,
+                  // ),
                 ],
               )
             ],
@@ -177,6 +191,8 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
+  Gradient _gradOrangeOne() =>
+      const LinearGradient(colors: [Color(0xFFD1855C), Color(0xFFE9A37A)]);
   Gradient _gradBlue() =>
       const LinearGradient(colors: [Color(0xFF4E61D3), Color(0xFF6E7FF3)]);
   Gradient _gradIndigo() =>

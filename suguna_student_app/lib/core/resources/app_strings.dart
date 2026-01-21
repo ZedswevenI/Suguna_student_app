@@ -31,6 +31,11 @@ class AppStrings {
   static const String myCirculars = 'My Circulars';
   static const String myAttendance = 'My Attendance';
   static const String myAssessments = 'Assessments';
+  static const String studentActivity = 'Student Activities';
+  static const String bookmarkedQuestions = 'Bookmarked Questions';
+
+  // static const String myAssessments = 'My Assessments';
+
 
   static const String performanceReport = 'Performance Report';
   static const String myFiis = 'My FIIS';

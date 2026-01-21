@@ -21,11 +21,13 @@ class SupportController extends GetxController {
 
   // Available support areas
   final List<String> supportAreas = [
-    AppStrings.technicalSupport,
-    AppStrings.academicSupport,
-    AppStrings.feeRelated,
-    AppStrings.generalInquiry,
-    AppStrings.other,
+    "Fee",
+    "Timetable",
+    "Examination",
+    "Books & Study",
+    "Academics",
+    "Tab related",
+    "General",
   ];
 
   @override

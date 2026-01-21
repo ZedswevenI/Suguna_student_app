@@ -4,10 +4,10 @@ class MyPerformanceReportController extends GetxController {
   var isLoading = false.obs;
 
   var subjects = [
+    "Overall",
     "Mathematics",
     "Science",
     "English",
-    "Overall",
   ];
 
   var selectedSubjectIndex = 0.obs;

@@ -17,4 +17,9 @@ class AppRoutes {
   static const String myFeedback = '/my-feedback';
   static const String myAssessments = '/my-assessments';
   static const String mainAssessmentPage = '/assessment-page';
+  static const String viewCirculars = '/view-circulars';
+  static const String studentActivityView = '/student-activity';
+  static const String bookmarkedQuestionsView = '/bookmarked-questions';
+  static const String questionDetailsView = '/bookmarked-questions-details';
+
 }

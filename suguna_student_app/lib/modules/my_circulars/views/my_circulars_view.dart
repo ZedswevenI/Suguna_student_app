@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
@@ -7,6 +8,8 @@ import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_rich_text.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_circulars/controllers/my_circulars_controller.dart';
+
+import '../../../core/routes/app_routes.dart';
 
 class MyCircularsView extends GetView<MyCircularsController> {
   const MyCircularsView({super.key});
@@ -350,96 +353,100 @@ class MyCircularsView extends GetView<MyCircularsController> {
 
     return Obx(() {
       final isRead = controller.isRead(circularId);
-
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Timeline + dot
-          Column(
-            children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isRead
-                      ? Colors.green
-                      : AppColors.primary,
-                ),
-              ),
-              if (!isLast)
+      return InkWell(
+        onTap: (){
+          context.push(AppRoutes.viewCirculars);
+        },
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Timeline + dot
+            Column(
+              children: [
                 Container(
-                  width: 2,
-                  height: isTablet ? 110 : 90,
-                  color: Colors.grey.shade300,
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isRead
+                        ? Colors.green
+                        : AppColors.primary,
+                  ),
                 ),
-            ],
-          ),
-
-          const SizedBox(width: 16),
-
-          // Card
-          Expanded(
-            child: Container(
-              margin: EdgeInsets.only(
-                bottom: isTablet ? 24 : 16,
-              ),
-              padding: EdgeInsets.all(isTablet ? 20 : 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
+                if (!isLast)
+                  Container(
+                    width: 2,
+                    height: isTablet ? 110 : 90,
+                    color: Colors.grey.shade300,
                   ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(
-                    circular['description'] ??
-                        AppStrings.description,
-                    style: AppTextStyle.bodyMedium,
-                    fontSize: isTablet ? 18 : null,
-                    color: AppColors.textPrimary,
-                  ),
+              ],
+            ),
 
-                  const SizedBox(height: 12),
+            const SizedBox(width: 16),
 
-                  Row(
-                    children: [
-                      Checkbox(
-                        value: isRead,
-                        onChanged: (_) {
-                          controller.toggleReadStatus(circularId);
-                        },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
+            // Card
+            Expanded(
+              child: Container(
+                margin: EdgeInsets.only(
+                  bottom: isTablet ? 24 : 16,
+                ),
+                padding: EdgeInsets.all(isTablet ? 20 : 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      circular['description'] ??
+                          AppStrings.description,
+                      style: AppTextStyle.bodyMedium,
+                      fontSize: isTablet ? 18 : null,
+                      color: AppColors.textPrimary,
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: isRead,
+                          onChanged: (_) {
+                            controller.toggleReadStatus(circularId);
+                          },
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                         ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          controller.toggleReadStatus(circularId);
-                        },
-                        child: AppText(
-                          AppStrings.markAsRead,
-                          style: AppTextStyle.bodyMedium,
-                          fontSize: isTablet ? 16 : null,
-                          color: isRead
-                              ? Colors.green
-                              : AppColors.textSecondary,
+                        GestureDetector(
+                          onTap: () {
+                            controller.toggleReadStatus(circularId);
+                          },
+                          child: AppText(
+                            AppStrings.markAsRead,
+                            style: AppTextStyle.bodyMedium,
+                            fontSize: isTablet ? 16 : null,
+                            color: isRead
+                                ? Colors.green
+                                : AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     });
   }
