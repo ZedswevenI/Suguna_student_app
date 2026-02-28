@@ -66,6 +66,7 @@ class MyProfileView extends GetView<MyProfileController> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: Column(
+              spacing: 12,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildProfileRow(
@@ -74,14 +75,12 @@ class MyProfileView extends GetView<MyProfileController> {
                   value: controller.profileData['name'] ?? AppStrings.na,
                   isTablet: false,
                 ),
-                const SizedBox(height: 20),
                 _buildProfileRow(
                   context,
                   label: AppStrings.enrolmentNo,
                   value: controller.profileData['enrolmentNo'] ?? AppStrings.na,
                   isTablet: false,
                 ),
-                const SizedBox(height: 20),
                 _buildProfileRow(
                   context,
                   label: AppStrings.programName,
@@ -89,18 +88,28 @@ class MyProfileView extends GetView<MyProfileController> {
                   isMultiline: true,
                   isTablet: false,
                 ),
-                const SizedBox(height: 20),
                 _buildProfileRow(
                   context,
                   label: AppStrings.batchCode,
                   value: controller.profileData['batchCode'] ?? AppStrings.na,
                   isTablet: false,
                 ),
-                const SizedBox(height: 20),
                 _buildProfileRow(
                   context,
                   label: AppStrings.studyCentre,
                   value: controller.profileData['studyCentre'] ?? AppStrings.na,
+                  isTablet: false,
+                ),
+                _buildProfileRow(
+                  context,
+                  label: "Goal",
+                  value: controller.profileData['goal'] ?? AppStrings.na,
+                  isTablet: false,
+                ),
+                _buildProfileRow(
+                  context,
+                  label: "Preparation Mode",
+                  value: controller.profileData['preparationMode'] ?? AppStrings.na,
                   isTablet: false,
                 ),
               ],
@@ -203,6 +212,20 @@ class MyProfileView extends GetView<MyProfileController> {
                       value:
                           controller.profileData['studyCentre'] ??
                           AppStrings.na,
+                      isTablet: true,
+                    ),
+                    const SizedBox(height: 32),
+                    _buildProfileRow(
+                      context,
+                      label: "Goal",
+                      value: controller.profileData['goal'] ?? AppStrings.na,
+                      isTablet: true,
+                    ),
+                    const SizedBox(height: 32),
+                    _buildProfileRow(
+                      context,
+                      label: "Preparation Mode",
+                      value: controller.profileData['preparationMode'] ?? AppStrings.na,
                       isTablet: true,
                     ),
                   ],

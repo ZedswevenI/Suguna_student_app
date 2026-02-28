@@ -1,14 +1,16 @@
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/services/auth_api_service.dart';
+
+import '../../../core/services/service_locator.dart';
+import '../../../core/services/timetable_api_service.dart';
 
 class MyTimetableController extends GetxController {
   var isLoading = false.obs;
-  var studentName = 'AARADHYA SANVI'.obs;
-  var enrolmentNo = '7051622460001'.obs;
-  var batchCode = 'MDUTW46H01'.obs;
-  
   var selectedDateIndex = 0.obs;
   var availableDates = <Map<String, dynamic>>[].obs;
   var timetableData = <Map<String, dynamic>>[].obs;
+
+  final _apiService = ServiceLocator.get<TimetableApiService>();
 
   @override
   void onInit() {
@@ -16,23 +18,23 @@ class MyTimetableController extends GetxController {
     loadTimetableData();
   }
 
+  String _formatLabel(DateTime date) {
+    const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return "${weekDays[date.weekday - 1]} ${date.day}";
+  }
+
   Future<void> loadTimetableData() async {
     isLoading.value = true;
     try {
-      // TODO: Implement API call to load timetable data
-      await Future.delayed(const Duration(seconds: 1));
-      
-      // Sample dates
-      availableDates.value = [
-        {'label': 'Fri 2 Jan', 'date': 'Today'},
-        {'label': 'Sat 3 Jan', 'date': 'Tue'},
-        {'label': 'Sat 4 Jan', 'date': 'Wed'},
-        {'label': 'Sat 5 Jan', 'date': 'Thu'},
-        {'label': 'Sat 6 Jan', 'date': 'Fri'},
-        {'label': 'Sat 7 Jan', 'date': 'Sat'},
-      ];
+      final today = DateTime.now();
 
-      // Load timetable for selected date
+      availableDates.value = List.generate(7, (index) {
+        final date = today.add(Duration(days: index));
+
+        return {'label': _formatLabel(date), 'date': date};
+      });
+
+      // Load timetable for today
       loadTimetableForDate(availableDates[selectedDateIndex.value]['date']);
     } catch (e) {
       Get.snackbar('Error', 'Failed to load timetable');
@@ -43,37 +45,49 @@ class MyTimetableController extends GetxController {
 
   void selectDate(int index) {
     selectedDateIndex.value = index;
-    loadTimetableForDate(availableDates[index]['date']);
+    final selectedDate = availableDates[index]['date'] as DateTime;
+    loadTimetableForDate(selectedDate);
   }
 
-  Future<void> loadTimetableForDate(String date) async {
+  Future<void> loadTimetableForDate(DateTime selectedDate) async {
     isLoading.value = true;
     try {
-      // TODO: Implement API call to load timetable for specific date
-      await Future.delayed(const Duration(milliseconds: 500));
-      
-      // Sample timetable data
-      timetableData.value = [
-        {
-          'batchCode': 'MDUTW46H01',
-          'venue': 'MVM',
-          'description': '',
-          'timing': '17:20-18:50',
-          'faculty': 'MTS',
-        },
-        {
-          'batchCode': 'MDUTW46H01',
-          'venue': 'MVM',
-          'description': '',
-          'timing': '19:00-20:30',
-          'faculty': 'CAS12',
-        },
-      ];
+      final formattedDate = DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day,
+        0,
+        0,
+        0,
+      ).microsecondsSinceEpoch.toString();
+
+      // 🔥 Send this to API
+      // Example:
+      final response = await _apiService.getTimetable(date: formattedDate);
+
+      final data = response['data'];
+      final periods = data['periods'] as List;
+
+      timetableData.value = periods.map((period) {
+        return {
+          'batchCode': data['batchCode'] ?? '',
+          'venue': period['venue'] ?? 'N/A',
+          'description': period['subjectName'] ?? '',
+          'timing': "${(period['time']?['startLabel'] ?? 'N/A')}  - ${ (period['time']?['endLabel'] ?? 'N/A')}", // If API gives timing fields
+          'faculty': period['facultyName'] ?? 'N/A',
+        };
+      }).toList();
     } catch (e) {
       Get.snackbar('Error', 'Failed to load timetable for date');
     } finally {
       isLoading.value = false;
     }
   }
-}
 
+  String _generateTiming(Map<String, dynamic> period) {
+    if (period['startTime'] != null && period['endTime'] != null) {
+      return "${period['startTime']} - ${period['endTime']}";
+    }
+    return "Time Not Available";
+  }
+}

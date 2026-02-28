@@ -1,20 +1,23 @@
 import 'package:suguna_student_app/core/services/api_service.dart';
 
+import 'auth_api_service.dart';
+
 /// API Service for Timetable Module
 class TimetableApiService extends ApiService {
   /// Get timetable data
   Future<Map<String, dynamic>> getTimetable({
     String? date,
   }) async {
+    AuthApiService authApiService = AuthApiService();
+
     try {
-      final queryParams = <String, String>{};
-      if (date != null) {
-        queryParams['date'] = date;
-      }
-      
-      final response = await get(
-        '/timetable',
-        queryParameters: queryParams.isNotEmpty ? queryParams : null,
+      final response = await post(
+        '/student/getimetable',
+        body: {
+          'tenantId' : authApiService.tenantId ,
+          'studentNo' :  authApiService.admissionNo,
+          "date": date
+        }
       );
       return response;
     } catch (e) {

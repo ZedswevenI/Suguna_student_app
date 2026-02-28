@@ -85,6 +85,13 @@ class HomeView extends GetView<HomeController> {
                     gradient: _gradSky(),
                     onTap: controller.navigateToMyAttendance,
                   ),
+                  // _modernCard(
+                  //   title: AppStrings.myChats,
+                  //   subtitle: "Discussions",
+                  //   icon: Icons.chat_outlined,
+                  //   gradient: _gradOrange(),
+                  //   onTap: controller.navigateToChats,
+                  // ),
                   _modernCard(
                     title: AppStrings.performanceReport,
                     subtitle: "Scores & progress",
@@ -94,8 +101,8 @@ class HomeView extends GetView<HomeController> {
                   ),
                   _modernCard(
                     title: AppStrings.myFiis,
-                    subtitle: "Academic info",
-                    icon: Icons.school_outlined,
+                    subtitle: "Materials",
+                    icon: Icons.menu_book_sharp,
                     gradient: _gradGreen(),
                     onTap: controller.navigateToMyFiis,
                   ),

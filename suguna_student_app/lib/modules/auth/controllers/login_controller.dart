@@ -4,10 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 
+import '../../../core/services/app_snackbar.dart';
+import '../../../core/services/auth_api_service.dart';
+
 class LoginController extends GetxController {
-  final usernameController = TextEditingController();
+  final usernameController = TextEditingController(text: '1154642680002');
   final passwordController = TextEditingController();
   final formKey = GlobalKey<FormState>();
+  AuthApiService authApiService = AuthApiService();
 
   var isLoading = false.obs;
   var obscurePassword = true.obs;
@@ -31,26 +35,22 @@ class LoginController extends GetxController {
 
     isLoading.value = true;
     try {
-      // TODO: Implement API call to authenticate user
-      await Future.delayed(const Duration(seconds: 1));
-
       // Simulate login validation
       final username = usernameController.text.trim();
-      final password = passwordController.text.trim();
+      // final password = passwordController.text.trim();
 
-      if (username.isEmpty || password.isEmpty) {
+      if (username.isEmpty) {
         Get.snackbar(AppStrings.error, AppStrings.enterUsernamePassword);
         isLoading.value = false;
         return false;
       }
-
-      // For demo purposes, accept any non-empty credentials
-      // In production, replace this with actual API call
-
+      final response = await authApiService.login(
+         username: username
+      );
       // Navigate to home page
-      if (context != null) {
-        context.go(AppRoutes.home);
-        Get.snackbar(AppStrings.success, AppStrings.loginSuccessful);
+      if (response['status'] == true) {
+        context?.go(AppRoutes.home);
+        AppSnackbar.show(response['message'] ?? 'Login successful');
         loginSuccess.value = true;
         return true;
       } else {

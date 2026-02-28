@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:suguna_student_app/core/routes/route_config.dart';
 import 'package:suguna_student_app/core/services/service_locator.dart';
 import 'package:suguna_student_app/core/theme/app_theme.dart';
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-void main() {
+void main() async{
   // Initialize services
+  await GetStorage.init();
   ServiceLocator.setupServices();
-
   runApp(const MyApp());
 }
 
@@ -27,6 +29,5 @@ class MyApp extends StatelessWidget {
       routeInformationParser: RouteConfig.router.routeInformationParser,
       routeInformationProvider: RouteConfig.router.routeInformationProvider,
     );
-    ;
   }
 }

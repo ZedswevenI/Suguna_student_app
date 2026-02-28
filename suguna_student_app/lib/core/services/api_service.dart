@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 /// Base API Service class for handling HTTP requests using Dio
 class ApiService {
   // Base URL - Update this with your actual API base URL
-  static const String baseUrl = 'https://api.example.com/api/v1';
+  static const String baseUrl = 'http://143.110.182.180:3012/api/crm';
 
   // Timeout duration
   static const Duration timeout = Duration(seconds: 30);

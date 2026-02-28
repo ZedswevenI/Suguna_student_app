@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
+import 'package:suguna_student_app/core/services/auth_api_service.dart';
 import 'package:suguna_student_app/modules/assesement/bindings/assesement_bindings.dart';
 import 'package:suguna_student_app/modules/assesement/views/assessment_list_screen.dart';
 import 'package:suguna_student_app/modules/auth/bindings/login_binding.dart';
@@ -31,14 +32,36 @@ import 'package:suguna_student_app/modules/student_activity/views/student_activi
 import 'package:suguna_student_app/modules/support/bindings/support_binding.dart';
 import 'package:suguna_student_app/modules/support/views/support_view.dart';
 
+import '../../main.dart';
 import '../../modules/assesement/views/questions_screen.dart';
+import '../../modules/chats/chat_conversation_ui.dart';
+import '../../modules/chats/chat_screen.dart';
 import '../../modules/package_completion_report/views/pdf_viewer_page.dart';
 
 class RouteConfig {
   static GoRouter get router => _router;
+  static final AuthApiService _authService = AuthApiService();
 
   static final GoRouter _router = GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.login,
+    navigatorKey: navigatorKey,
+    redirect: (context, state) {
+      final isAuthenticated = _authService.isAuthenticated();
+      final isLoginRoute = state.matchedLocation == AppRoutes.login;
+
+      // If user is authenticated and trying to access login, redirect to home
+      if (isAuthenticated && isLoginRoute) {
+        return AppRoutes.home;
+      }
+
+      // If user is not authenticated and trying to access protected routes, redirect to login
+      if (!isAuthenticated && !isLoginRoute) {
+        return AppRoutes.login;
+      }
+
+      // No redirect needed
+      return null;
+    },
     routes: [
       GoRoute(
         path: AppRoutes.login,
@@ -171,7 +194,20 @@ class RouteConfig {
           return QuestionDetailView();
         },
       ),
-
+      GoRoute(
+        path: AppRoutes.chats,
+        name: 'chats',
+        builder: (context, state) {
+          return const ChatHomeView();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.chatView,
+        name: 'conversations',
+        builder: (context, state) {
+          return const ChatConversationUi();
+        },
+      ),
     ],
   );
 }

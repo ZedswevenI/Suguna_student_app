@@ -38,10 +38,12 @@ class AppStrings {
 
 
   static const String performanceReport = 'Performance Report';
-  static const String myFiis = 'My FIIS';
+  static const String myFiis = 'Study Materials';
   static const String support = 'Support';
   static const String packageCompletion = 'Package Completion';
   static const String myFeedback = 'My Feedback';
+  static const String myChats = 'Chats';
+
 
   // Profile
   static const String myProfileTitle = 'myPROFILE';

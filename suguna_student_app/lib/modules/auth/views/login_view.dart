@@ -93,43 +93,43 @@ class LoginView extends GetView<LoginController> {
                 },
                 textInputAction: TextInputAction.next,
               ),
-              const SizedBox(height: 20),
-              // Password Field
-              Obx(
-                () => TextFormField(
-                  controller: controller.passwordController,
-                  obscureText: controller.obscurePassword.value,
-                  decoration: InputDecoration(
-                    labelText: AppStrings.password,
-                    hintText: AppStrings.enterPassword,
-                    prefixIcon: const Icon(Icons.lock),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        controller.obscurePassword.value
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                      ),
-                      onPressed: controller.togglePasswordVisibility,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey[50],
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return AppStrings.enterPasswordError;
-                    }
-                    if (value.length < 6) {
-                      return AppStrings.passwordMinLength;
-                    }
-                    return null;
-                  },
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => controller.login(context),
-                ),
-              ),
+              // const SizedBox(height: 20),
+              // // Password Field
+              // Obx(
+              //   () => TextFormField(
+              //     controller: controller.passwordController,
+              //     obscureText: controller.obscurePassword.value,
+              //     decoration: InputDecoration(
+              //       labelText: AppStrings.password,
+              //       hintText: AppStrings.enterPassword,
+              //       prefixIcon: const Icon(Icons.lock),
+              //       suffixIcon: IconButton(
+              //         icon: Icon(
+              //           controller.obscurePassword.value
+              //               ? Icons.visibility_off
+              //               : Icons.visibility,
+              //         ),
+              //         onPressed: controller.togglePasswordVisibility,
+              //       ),
+              //       border: OutlineInputBorder(
+              //         borderRadius: BorderRadius.circular(12),
+              //       ),
+              //       filled: true,
+              //       fillColor: Colors.grey[50],
+              //     ),
+              //     validator: (value) {
+              //       if (value == null || value.trim().isEmpty) {
+              //         return AppStrings.enterPasswordError;
+              //       }
+              //       if (value.length < 6) {
+              //         return AppStrings.passwordMinLength;
+              //       }
+              //       return null;
+              //     },
+              //     textInputAction: TextInputAction.done,
+              //     onFieldSubmitted: (_) => controller.login(context),
+              //   ),
+              // ),
               const SizedBox(height: 32),
               // Login Button
               Obx(
@@ -268,49 +268,49 @@ class LoginView extends GetView<LoginController> {
                   },
                   textInputAction: TextInputAction.next,
                 ),
-                const SizedBox(height: 24),
-                // Password Field
-                Obx(
-                  () => TextFormField(
-                    controller: controller.passwordController,
-                    obscureText: controller.obscurePassword.value,
-                    style: const TextStyle(fontSize: 18),
-                    decoration: InputDecoration(
-                      labelText: AppStrings.password,
-                      hintText: AppStrings.enterPassword,
-                      prefixIcon: const Icon(Icons.lock, size: 28),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          controller.obscurePassword.value
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                          size: 28,
-                        ),
-                        onPressed: controller.togglePasswordVisibility,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      filled: true,
-                      fillColor: Colors.grey[50],
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 20,
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return AppStrings.enterPasswordError;
-                      }
-                      if (value.length < 6) {
-                        return AppStrings.passwordMinLength;
-                      }
-                      return null;
-                    },
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => controller.login(context),
-                  ),
-                ),
+                // const SizedBox(height: 24),
+                // // Password Field
+                // Obx(
+                //   () => TextFormField(
+                //     controller: controller.passwordController,
+                //     obscureText: controller.obscurePassword.value,
+                //     style: const TextStyle(fontSize: 18),
+                //     decoration: InputDecoration(
+                //       labelText: AppStrings.password,
+                //       hintText: AppStrings.enterPassword,
+                //       prefixIcon: const Icon(Icons.lock, size: 28),
+                //       suffixIcon: IconButton(
+                //         icon: Icon(
+                //           controller.obscurePassword.value
+                //               ? Icons.visibility_off
+                //               : Icons.visibility,
+                //           size: 28,
+                //         ),
+                //         onPressed: controller.togglePasswordVisibility,
+                //       ),
+                //       border: OutlineInputBorder(
+                //         borderRadius: BorderRadius.circular(16),
+                //       ),
+                //       filled: true,
+                //       fillColor: Colors.grey[50],
+                //       contentPadding: const EdgeInsets.symmetric(
+                //         horizontal: 20,
+                //         vertical: 20,
+                //       ),
+                //     ),
+                //     validator: (value) {
+                //       if (value == null || value.trim().isEmpty) {
+                //         return AppStrings.enterPasswordError;
+                //       }
+                //       if (value.length < 6) {
+                //         return AppStrings.passwordMinLength;
+                //       }
+                //       return null;
+                //     },
+                //     textInputAction: TextInputAction.done,
+                //     onFieldSubmitted: (_) => controller.login(context),
+                //   ),
+                // ),
                 const SizedBox(height: 40),
                 // Login Button
                 Obx(

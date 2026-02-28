@@ -3,12 +3,15 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
+import 'package:suguna_student_app/core/services/app_snackbar.dart';
+import 'package:suguna_student_app/core/services/auth_api_service.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 
 class HomeController extends GetxController {
   // Observable variables
   var isLoading = false.obs;
   late GoRouter router;
+  AuthApiService authApiService = AuthApiService();
 
   @override
   void onInit() {
@@ -67,6 +70,11 @@ class HomeController extends GetxController {
     router.push(AppRoutes.packageCompletionReport);
   }
 
+
+  void navigateToChats() {
+    router.push(AppRoutes.chats);
+  }
+
   void navigateToMyFeedback() {
     router.push(AppRoutes.myFeedback);
   }
@@ -102,18 +110,15 @@ class HomeController extends GetxController {
     );
   }
 
-  void logout() {
+  void logout() async {
     // TODO: Clear user session, tokens, etc.
     // Clear any stored data
     Get.clearRouteTree();
 
     // Navigate to login page
+    authApiService.logout();
+    await Future.delayed(Duration(milliseconds: 500));
     router.go(AppRoutes.login);
-
-    Get.snackbar(
-      AppStrings.success,
-      AppStrings.logoutSuccessful,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    AppSnackbar.show(AppStrings.logoutSuccessful,);
   }
 }

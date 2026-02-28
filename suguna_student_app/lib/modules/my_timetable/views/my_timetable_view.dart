@@ -149,6 +149,7 @@ class MyTimetableView extends GetView<MyTimetableController> {
         itemBuilder: (context, index) {
           final date = controller.availableDates[index];
           final isSelected = controller.selectedDateIndex.value == index;
+          final DateTime dateTime = date['date'];
 
           return Padding(
             padding: EdgeInsets.only(right: isTablet ? 16 : 12),
@@ -180,7 +181,7 @@ class MyTimetableView extends GetView<MyTimetableController> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     AppText(
-                      date['date'] ?? '', // Mon, Tue
+                      "${_getWeekDay(dateTime)} ${dateTime.day}",
                       style: AppTextStyle.bodySmall,
                       color: isSelected ? Colors.white70 : Colors.black54,
                     ),
@@ -201,6 +202,13 @@ class MyTimetableView extends GetView<MyTimetableController> {
         },
       ),
     );
+  }
+
+  String _getWeekDay(DateTime date) {
+    const weekDays = [
+      'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'
+    ];
+    return weekDays[date.weekday - 1];
   }
 
   Widget _buildTimetableEntry(

@@ -21,5 +21,7 @@ class AppRoutes {
   static const String studentActivityView = '/student-activity';
   static const String bookmarkedQuestionsView = '/bookmarked-questions';
   static const String questionDetailsView = '/bookmarked-questions-details';
+  static const String chats = '/chat_list';
+  static const String chatView = '/chat_view';
 
 }
