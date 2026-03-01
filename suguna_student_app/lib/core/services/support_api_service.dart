@@ -1,8 +1,12 @@
 import 'package:suguna_student_app/core/services/api_service.dart';
 
+import 'auth_api_service.dart';
+
 /// API Service for Support Module
 class SupportApiService extends ApiService {
   /// Create support ticket
+  AuthApiService authApiService = AuthApiService();
+
   Future<Map<String, dynamic>> createTicket({
     required String area,
     required String subject,
@@ -11,12 +15,14 @@ class SupportApiService extends ApiService {
   }) async {
     try {
       final response = await post(
-        '/support/tickets',
+        '/institue/support/create',
         body: {
           'area': area,
-          'subject': subject,
-          'details': details,
-          'security_code': securityCode,
+          'issueSubject': subject,
+          'issueDetails': details,
+          'tenantId': authApiService.tenantId,
+          'priority':"HIGH",
+          'studentNo' : authApiService.admissionNo
         },
       );
       return response;
@@ -28,7 +34,9 @@ class SupportApiService extends ApiService {
   /// Get all support tickets
   Future<Map<String, dynamic>> getTickets() async {
     try {
-      final response = await get('/support/tickets');
+      final response = await post('/institue/support/list/student?list=full',body: {
+        'tenantId' : authApiService.tenantId
+      });
       return response;
     } catch (e) {
       rethrow;

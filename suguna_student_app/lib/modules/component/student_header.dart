@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/services/auth_api_service.dart';
 
 import '../../core/resources/app_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -26,6 +27,7 @@ class StudentHeader extends StatelessWidget {
   // TABLET HEADER
   // ---------------------------------------------------------------------------
   Widget _tabletHeader() {
+    AuthApiService authApiService = AuthApiService();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -53,7 +55,7 @@ class StudentHeader extends StatelessWidget {
         // Name (Expanded so right section never overlaps)
         Expanded(
           child: AppText(
-            "AARADHYA SANVI",
+            authApiService.getUserData()?['name'],
             style: AppTextStyle.titleLarge,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
@@ -68,7 +70,7 @@ class StudentHeader extends StatelessWidget {
         // Enrolment
         _infoColumn(
           label: AppStrings.enrolmentNo,
-          value: "4343434343434",
+          value:  authApiService.getUserData()?['admissionNo'],
           alignEnd: true,
           isTablet: true,
         ),
@@ -78,7 +80,7 @@ class StudentHeader extends StatelessWidget {
         // Batch
         _infoColumn(
           label: AppStrings.batchCode,
-          value: "MU123443",
+          value:  authApiService.getUserData()?['batchCode'],
           alignEnd: true,
           isTablet: true,
         ),
@@ -90,6 +92,7 @@ class StudentHeader extends StatelessWidget {
   // MOBILE HEADER
   // ---------------------------------------------------------------------------
   Widget _mobileHeader() {
+    AuthApiService authApiService = AuthApiService();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -115,7 +118,7 @@ class StudentHeader extends StatelessWidget {
             const SizedBox(width: 16),
             Expanded(
               child: Text(
-                "AARADHYA SANVI",
+              authApiService.getUserData()?['name'],
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -135,13 +138,13 @@ class StudentHeader extends StatelessWidget {
           children: [
             _infoColumn(
               label: AppStrings.enrolmentNo,
-              value: "3243434343434",
+              value:  authApiService.getUserData()?['admissionNo'],
               alignEnd: false,
               isTablet: false,
             ),
             _infoColumn(
               label: AppStrings.batchCode,
-              value: "MU12132334",
+              value:  authApiService.getUserData()?['batchCode'],
               alignEnd: true,
               isTablet: false,
             ),

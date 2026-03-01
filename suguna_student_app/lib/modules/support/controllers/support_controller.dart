@@ -2,11 +2,15 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
+import 'package:suguna_student_app/core/services/app_snackbar.dart';
+import 'package:suguna_student_app/core/services/support_api_service.dart';
+
+import '../../../core/services/service_locator.dart';
 
 class SupportController extends GetxController {
   var isLoading = false.obs;
-  var studentName = 'AARADHYA SANVI'.obs;
-  var enrolmentNo = '7051622460001'.obs;
+  var supportService  = ServiceLocator.get<SupportApiService>();
+
 
   var selectedArea = ''.obs;
   var isNewTicket = true.obs;
@@ -21,13 +25,14 @@ class SupportController extends GetxController {
 
   // Available support areas
   final List<String> supportAreas = [
-    "Fee",
-    "Timetable",
-    "Examination",
-    "Books & Study",
-    "Academics",
-    "Tab related",
-    "General",
+    "FEES",
+    "TIMETABLE",
+    "PTM",
+    "BOOKS_AND_STUDY",
+    "EXAMINATION",
+    "ACADEMICS",
+    'TAB'
+    "GENERAL",
   ];
 
   @override
@@ -66,19 +71,35 @@ class SupportController extends GetxController {
     }
   }
 
+  String _formatDate(DateTime date) {
+    return "${date.day.toString().padLeft(2, '0')}/"
+        "${date.month.toString().padLeft(2, '0')}/"
+        "${date.year}";
+  }
+
   Future<void> loadSupportTickets() async {
     isLoading.value = true;
     try {
-      // TODO: Implement API call to load support tickets
-      await Future.delayed(const Duration(seconds: 1));
-      supportTickets.value = [
-        {
-          'id': '1',
-          'subject': 'Technical Issue',
-          'status': 'Open',
-          'date': '2024-01-15',
-        },
-      ];
+      var response =  await supportService.getTickets();
+      if (response['status'] == true) {
+        final List tickets = response['data'];
+        supportTickets.value = tickets.map((ticket) {
+          final requestedDate =
+          DateTime.fromMillisecondsSinceEpoch(ticket['requestedAt']);
+          return {
+            'id': ticket['ticketId'] ?? '',
+            'area': ticket['area'] ?? '',
+            'subject': ticket['issueSubject'] ?? '',
+            'details': ticket['issueDetails'] ?? '',
+            'status': ticket['status'] ?? '',
+            'priority': ticket['priority'] ?? '',
+            'date': _formatDate(requestedDate),
+            'assignedTo':
+            ticket['assignedStaffId']?['staffName'] ?? '',
+            'feedback': ticket['feedback'] ?? '',
+          };
+        }).toList();
+      }
     } catch (e) {
       Get.snackbar(AppStrings.error, AppStrings.supportTicketsLoadFailed);
     } finally {
@@ -88,27 +109,23 @@ class SupportController extends GetxController {
 
   Future<void> submitTicket() async {
     if (selectedArea.value.isEmpty) {
-      Get.snackbar(AppStrings.error, AppStrings.selectArea);
+      AppSnackbar.show(AppStrings.selectArea,type: SnackType.error);
       return;
     }
     if (subjectController.text.isEmpty) {
-      Get.snackbar(AppStrings.error, AppStrings.enterSubject);
+      AppSnackbar.show(AppStrings.enterSubject,type: SnackType.error);
+
       return;
     }
     if (detailsController.text.isEmpty) {
-      Get.snackbar(AppStrings.error, AppStrings.enterDetails);
-      return;
-    }
-    if (securityCodeController.text != securityCode.value) {
-      Get.snackbar(AppStrings.error, AppStrings.invalidSecurityCode);
+      AppSnackbar.show(AppStrings.enterDetails,type: SnackType.error);
       return;
     }
 
     isLoading.value = true;
     try {
-      // TODO: Implement API call to submit ticket
-      await Future.delayed(const Duration(seconds: 1));
-      Get.snackbar(AppStrings.success, AppStrings.ticketCreated);
+      var response =  await supportService.createTicket(area: selectedArea.value, subject: subjectController.text, details: detailsController.text, securityCode: '');
+      AppSnackbar.show(response['message']);
       subjectController.clear();
       detailsController.clear();
       securityCodeController.clear();

@@ -1,24 +1,21 @@
 import 'package:suguna_student_app/core/services/api_service.dart';
 
+import 'auth_api_service.dart';
+
 /// API Service for Attendance Module
 class AttendanceApiService extends ApiService {
-  /// Get attendance data
+  AuthApiService authApiService = AuthApiService();
   Future<Map<String, dynamic>> getAttendance({
-    String? startDate,
-    String? endDate,
+    String? date,
   }) async {
     try {
-      final queryParams = <String, String>{};
-      if (startDate != null) {
-        queryParams['start_date'] = startDate;
-      }
-      if (endDate != null) {
-        queryParams['end_date'] = endDate;
-      }
-      
-      final response = await get(
-        '/attendance',
-        queryParameters: queryParams.isNotEmpty ? queryParams : null,
+      final response = await post(
+        '/student/getattendance',
+        body: {
+          "tenantId": authApiService.tenantId,
+          "studentNo": authApiService.admissionNo,
+          "date": date
+        },
       );
       return response;
     } catch (e) {

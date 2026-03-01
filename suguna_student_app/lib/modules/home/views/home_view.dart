@@ -93,6 +93,13 @@ class HomeView extends GetView<HomeController> {
                   //   onTap: controller.navigateToChats,
                   // ),
                   _modernCard(
+                    title: AppStrings.ptm,
+                    subtitle: "PTM",
+                    icon: Icons.mark_chat_unread_outlined,
+                    gradient: _gradOrange(),
+                    onTap: controller.navigateToPtm,
+                  ),
+                  _modernCard(
                     title: AppStrings.performanceReport,
                     subtitle: "Scores & progress",
                     icon: Icons.insights_outlined,

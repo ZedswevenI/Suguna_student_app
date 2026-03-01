@@ -39,57 +39,73 @@ class PackageCompletionReportView
 
   // Mobile Layout
   Widget _buildMobileLayout(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          // Header Section
-          _buildHeader(context, isTablet: false),
-          const SizedBox(height: 40),
-          // Study Package Completion Report Button
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  final filePath =
-                  await controller.loadCompletionReportPdf();
+    return Obx(() {
+      if (controller.packageList.isEmpty) {
+        return const Center(
+          child: Text("No Packages Available"),
+        );
+      }
 
-                  // if (!context.mounted) return;
-                  //
-                  // if (filePath == null) {
-                  //   ScaffoldMessenger.of(context).showSnackBar(
-                  //     const SnackBar(content: Text('Failed to load report')),
-                  //   );
-                  //   return;
-                  // }
+      return ListView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        itemCount: controller.packageList.length,
+        itemBuilder: (_, index) {
+          final pkg = controller.packageList[index];
+          final packageData = pkg['package'];
 
-                  RouteConfig.router.pushNamed(
-                    'pdfViewer',
-                    extra: filePath,
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A237E), // Dark blue
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  elevation: 2,
+          return Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
                 ),
-                child: AppText(
-                  AppStrings.studyPackageCompletionReport,
-                  style: AppTextStyle.titleSmall,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
+              ],
             ),
-          ),
-        ],
-      ),
-    );
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  packageData['title'] ?? '',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  packageData['subjectName'] ?? '',
+                  style: const TextStyle(color: Colors.grey),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: () async {
+                    final url = packageData['attachmentUrl'];
+
+                    final filePath =
+                    await controller.openPackagePdf(url);
+
+                    if (filePath != null) {
+                      RouteConfig.router.pushNamed(
+                        'pdfViewer',
+                        extra: filePath,
+                      );
+                    }
+                  },
+                  child: const Text("View Report"),
+                )
+              ],
+            ),
+          );
+        },
+      );
+    }).marginOnly(top: 16);
   }
 
   // Tablet/iPad Layout
@@ -104,44 +120,79 @@ class PackageCompletionReportView
               _buildHeader(context, isTablet: true),
               const SizedBox(height: 56),
               // Study Package Completion Report Button
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 64),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      final filePath = await controller.openCompletionReport();
-                      print("Files ${filePath}");
-                      if (!context.mounted || filePath == null) return;
-                      context.push(
-                        '/pdf-viewer',
-                        extra: filePath,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A237E), // Dark blue
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      elevation: 3,
-                    ),
-                    child: AppText(
-                      AppStrings.studyPackageCompletionReport,
-                      style: AppTextStyle.titleMedium,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 20,
-                    ),
-                  ),
-                ),
-              ),
+              _buildPackageListTablet(context)
             ],
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildPackageListTablet(BuildContext context) {
+    return Obx(() {
+      if (controller.packageList.isEmpty) {
+        return const Center(child: Text("No Packages Available"));
+      }
+
+      return ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 64),
+        itemCount: controller.packageList.length,
+        itemBuilder: (_, index) {
+          final pkg = controller.packageList[index];
+          final packageData = pkg['package'];
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 20),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        packageData['title'] ?? '',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        packageData['subjectName'] ?? '',
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    final url = packageData['attachmentUrl'];
+                    final filePath =
+                    await controller.openPackagePdf(url);
+
+                    if (filePath != null) {
+                      context.push('/pdf-viewer', extra: filePath);
+                    }
+                  },
+                  child: const Text("View PDF"),
+                )
+              ],
+            ),
+          );
+        },
+      );
+    });
   }
 
   Widget _buildHeader(BuildContext context, {required bool isTablet}) {

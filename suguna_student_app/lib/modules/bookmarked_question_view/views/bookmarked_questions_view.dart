@@ -15,24 +15,33 @@ class BookmarkedQuestionsView
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7FB),
       appBar: AppAppBar(title: 'Bookmarked Questions',),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: controller.topics.length,
-        itemBuilder: (_, topicIndex) {
-          final topic = controller.topics[topicIndex];
+      body:   Stack(
+        children: [
 
-          return Obx(() {
-            final isExpanded =
-                controller.expandedTopic.value == topicIndex;
-
-            return _topicCard(
-              topic: topic,
-              isExpanded: isExpanded,
-              onTap: () => controller.toggleTopic(topicIndex),
-              topicIndex: topicIndex,
+          Obx(() {
+            return  controller.topics.isNotEmpty ? ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: controller.topics.length,
+              itemBuilder: (_, topicIndex) {
+                final topic = controller.topics[topicIndex];
+                return Obx(() {
+                  final isExpanded =
+                      controller.expandedTopic.value == topicIndex;
+                  return _topicCard(
+                    topic: topic,
+                    isExpanded: isExpanded,
+                    onTap: () => controller.toggleTopic(topicIndex),
+                    topicIndex: topicIndex,
+                  );
+                });
+              },
+            ) : Center(
+              child: Text("No topics found"),
             );
-          });
-        },
+          })
+          
+
+        ],
       ),
     );
   }
@@ -171,7 +180,7 @@ class BookmarkedQuestionsView
                 controller.options = question.options ?? [];
                 RouteConfig.router.push(AppRoutes.questionDetailsView);
               } else if (value == 'remove') {
-                controller.removeBookmark(question.id);
+                controller.removeBookmark(question.bookmarkId);
               } else if (value == 'share') {
                 // TODO: Implement share
               }

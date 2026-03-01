@@ -170,18 +170,18 @@ class LoginView extends GetView<LoginController> {
               ),
               const SizedBox(height: 16),
               // Forgot Password Link
-              TextButton(
-                onPressed: () {
-                  Get.snackbar(
-                    AppStrings.info,
-                    AppStrings.contactAdminPasswordReset,
-                  );
-                },
-                child: AppText.bodyMedium(
-                  AppStrings.forgotPassword,
-                  color: AppColors.primary,
-                ),
-              ),
+              // TextButton(
+              //   onPressed: () {
+              //     Get.snackbar(
+              //       AppStrings.info,
+              //       AppStrings.contactAdminPasswordReset,
+              //     );
+              //   },
+              //   child: AppText.bodyMedium(
+              //     AppStrings.forgotPassword,
+              //     color: AppColors.primary,
+              //   ),
+              // ),
             ],
           ),
         ),
@@ -351,7 +351,7 @@ class LoginView extends GetView<LoginController> {
                 ),
                 const SizedBox(height: 20),
                 // Forgot Password Link
-                TextButton(
+                /*TextButton(
                   onPressed: () {
                     Get.snackbar(
                       AppStrings.info,
@@ -364,7 +364,7 @@ class LoginView extends GetView<LoginController> {
                     color: AppColors.primary,
                     fontSize: 16,
                   ),
-                ),
+                ),*/
               ],
             ),
           ),

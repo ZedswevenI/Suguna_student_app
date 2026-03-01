@@ -1,4 +1,8 @@
+
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/services/attendance_api_service.dart';
+
+import '../../../core/services/service_locator.dart';
 
 
 class MyAttendanceController extends GetxController {
@@ -6,55 +10,57 @@ class MyAttendanceController extends GetxController {
 
   var selectedTab = 0.obs; // 👈 0 = Report, 1 = Percentage
 
+  var attendanceService  = ServiceLocator.get<AttendanceApiService>();
+  var selectedDate = DateTime.now().obs;
+  var attendanceList = <Map<String, dynamic>>[].obs;
 
-  var studentName = 'AARADHYA SANVI'.obs;
-  var enrolmentNo = '7051622460001'.obs;
-  var batchCode = 'MDUTW46H01'.obs;
-
-  var attendanceByDate = <String, List<Map<String, dynamic>>>{}.obs;
 
   @override
   void onInit() {
     super.onInit();
-    loadAttendanceData();
+    loadAttendance(selectedDate.value);
   }
 
-  Future<void> loadAttendanceData() async {
-    isLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
+  Future<void> loadAttendance(DateTime date) async {
+    try {
+      isLoading.value = true;
 
-    attendanceByDate.value = {
-      'Friday, January 2, 2026': [
-        {
-          'faculty': 'MTS',
-          'venue': 'MVM',
-          'time': '17:20-18:50',
-          'status': 'NA',
-        },
-        {
-          'faculty': 'CAS12',
-          'venue': 'MVM',
-          'time': '19:00-20:30',
-          'status': 'Present',
-        },
-      ],
-      'Saturday, December 27, 2025': [
-        {
-          'faculty': 'MTS',
-          'venue': 'ONLINE',
-          'time': '17:20-18:50',
-          'status': 'Absent',
-        },
-        {
-          'faculty': 'BMM1',
-          'venue': 'MVM',
-          'time': '19:00-20:30',
-          'status': 'Present',
-        },
-      ],
-    };
+      final formattedDate = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        0,
+        0,
+        0,
+      ).millisecondsSinceEpoch.toString();
 
-    isLoading.value = false;
+      DateTime dates =
+      DateTime.fromMillisecondsSinceEpoch(1771957800000);
+
+      print("Date came ${dates}");
+
+      final response = await attendanceService.getAttendance(
+        date: formattedDate,
+      );
+
+      if (response['status'] == true) {
+        final data = response['data'];
+        final List attendance = data['attendance'];
+        attendanceList.value = attendance.map((item) {
+          return {
+            'faculty': item['facultyId']?['staffName'] ?? '',
+            'period': item['periodNo']?.toString() ?? '',
+            'topic': item['topicTaught'] ?? '',
+            'status': item['status'] ?? '',
+            'remarks': item['remarks'] ?? '',
+          };
+        }).toList();
+      } else {
+        attendanceList.clear();
+      }
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   /// ============================
@@ -62,19 +68,19 @@ class MyAttendanceController extends GetxController {
   /// ============================
   int get totalClasses {
     int total = 0;
-    attendanceByDate.forEach((_, list) => total += list.length);
+    // attendanceByDate.forEach((_, list) => total += list.length);
     return total;
   }
 
   int get presentClasses {
     int count = 0;
-    attendanceByDate.forEach((_, list) {
-      for (var r in list) {
-        if ((r['status'] ?? '').toString().toLowerCase() == 'present') {
-          count++;
-        }
-      }
-    });
+    // attendanceByDate.forEach((_, list) {
+    //   for (var r in list) {
+    //     if ((r['status'] ?? '').toString().toLowerCase() == 'present') {
+    //       count++;
+    //     }
+    //   }
+    // });
     return count;
   }
 

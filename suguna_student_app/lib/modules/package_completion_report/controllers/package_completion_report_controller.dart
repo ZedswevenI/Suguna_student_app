@@ -5,46 +5,52 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:suguna_student_app/core/services/app_snackbar.dart';
+import 'package:suguna_student_app/core/services/service_locator.dart';
 
+import '../../../core/services/package_completion_api_service.dart';
 import '../views/pdf_viewer_page.dart';
 
 class PackageCompletionReportController extends GetxController {
   var isLoading = false.obs;
-  var studentName = 'AARADHYA SANVI'.obs;
-  var enrolmentNo = '7051622460001'.obs;
-  var batchCode = 'MDUTW46H01'.obs;
-
+  var packages = ServiceLocator.get<PackageCompletionApiService>();
+  var packageList = <Map<String, dynamic>>[].obs;
   @override
   void onInit() {
+    loadData();
     super.onInit();
   }
 
-  // Future<void> openCompletionReport() async {
-  //   isLoading.value = true;
-  //   try {
-  //     // TODO: Implement API call to open/generate package completion report
-  //     await Future.delayed(const Duration(seconds: 1));
-  //     Get.snackbar('Success', 'Opening package completion report...');
-  //     // In a real app, this might open a PDF, navigate to a detailed view, etc.
-  //   } catch (e) {
-  //     Get.snackbar('Error', 'Failed to open package completion report');
-  //   } finally {
-  //     isLoading.value = false;
-  //   }
-  // }
 
-  Future<String?> loadCompletionReportPdf() async {
+
+  Future<void> loadData() async {
+    isLoading.value = true;
+    try {
+      var response = await packages.getPackageCompletionReport();
+
+      if (response['status'] == true) {
+        final data = response['data'];
+        packageList.value = List<Map<String, dynamic>>.from(
+          data['packages'],
+        );
+      }
+    } catch (e) {
+      AppSnackbar.show(e.toString(),type: SnackType.error);
+      // Get.snackbar('Error', e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<String?> openPackagePdf(String url) async {
     isLoading.value = true;
 
     try {
-      const pdfUrl =
-          'https://ontheline.trincoll.edu/images/bookdown/sample-local-pdf.pdf';
-
       final filePath =
-      await downloadPdf(pdfUrl, 'completion_report.pdf');
+      await downloadPdf(url, 'package_${DateTime.now().millisecondsSinceEpoch}.pdf');
 
       return filePath;
-    } catch (_) {
+    } catch (e) {
       return null;
     } finally {
       isLoading.value = false;

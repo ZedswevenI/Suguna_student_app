@@ -32,5 +32,29 @@ class ProfileApiService extends ApiService {
       rethrow;
     }
   }
+
+  Future<Map<String, dynamic>> getBookmarks() async {
+    try {
+      final response = await post('/assignment/question/bookmark/list?studentId=8ffa3d68-35e5-456b-b2b2-9508bf239238',body: {
+        'entiId' : authApiService.tenantId ,
+      });
+      return response;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+
+  Future<Map<String, dynamic>> removeBookmark(String bookmarkId) async {
+    try {
+      final response = await post('/assignment/question/bookmark/remove',body: {
+        'entiId' : authApiService.tenantId,
+        'bookmarkId' :bookmarkId
+      });
+      return response;
+    } catch (e) {
+      rethrow;
+    }
+  }
 }
 

@@ -59,43 +59,6 @@ class SupportView extends GetView<SupportController> {
   }
 
   // ---------------------------------------------------------------------------
-  // HEADER
-  // ---------------------------------------------------------------------------
-  Widget _header() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppText(AppStrings.name,
-                style: AppTextStyle.labelSmall,
-                color: AppColors.textSecondary),
-            Obx(() => AppText(
-              controller.studentName.value,
-              style: AppTextStyle.titleMedium,
-              fontWeight: FontWeight.bold,
-            )),
-          ],
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            AppText(AppStrings.enrolmentNo,
-                style: AppTextStyle.labelSmall,
-                color: AppColors.textSecondary),
-            Obx(() => AppText(
-              controller.enrolmentNo.value,
-              style: AppTextStyle.titleMedium,
-              fontWeight: FontWeight.bold,
-            )),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // ---------------------------------------------------------------------------
   // WELCOME CARD
   // ---------------------------------------------------------------------------
   Widget _welcomeCard() {
@@ -327,10 +290,21 @@ class SupportView extends GetView<SupportController> {
 
     return Column(
       children: controller.supportTickets.map((ticket) {
-        final isOpen = ticket['status'] == 'Open';
+        final status = ticket['status'] ?? '';
+        final isOpen = status == 'OPEN';
+
+        Color statusColor;
+        if (status == 'OPEN') {
+          statusColor = Colors.orange;
+        } else if (status == 'RESOLVED') {
+          statusColor = Colors.blue;
+        } else {
+          statusColor = Colors.green;
+        }
 
         return Container(
-          margin: EdgeInsets.symmetric(vertical: 12),
+          margin: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
@@ -342,25 +316,79 @@ class SupportView extends GetView<SupportController> {
               ),
             ],
           ),
-          child: ListTile(
-            leading: const Icon(Icons.support_agent),
-            title: AppText(ticket['subject'] ?? ''),
-            subtitle: AppText(ticket['date'] ?? ''),
-            trailing: Container(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: isOpen
-                    ? Colors.orange.withOpacity(0.15)
-                    : Colors.green.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// Header Row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: AppText(
+                      "#${ticket['id'].toString().split("-").last}",
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: AppText(
+                      status,
+                      fontWeight: FontWeight.bold,
+                      color: statusColor,
+                    ),
+                  ),
+                ],
               ),
-              child: AppText(
-                ticket['status'] ?? '',
-                fontWeight: FontWeight.bold,
-                color: isOpen ? Colors.orange : Colors.green,
+
+              const SizedBox(height: 8),
+
+              /// Subject
+              AppText(
+                ticket['subject'] ?? '',
+                fontWeight: FontWeight.w600,
               ),
-            ),
+
+              const SizedBox(height: 4),
+
+              /// Area + Priority
+              AppText(
+                "Area: ${ticket['area']} | Priority: ${ticket['priority']}",
+                color: Colors.black54,
+              ),
+
+              const SizedBox(height: 4),
+
+              /// Date
+              AppText(
+                "Requested on: ${ticket['date']}",
+                color: Colors.black45,
+              ),
+
+              /// Assigned Staff
+              if ((ticket['assignedTo'] ?? '').isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: AppText(
+                    "Assigned to: ${ticket['assignedTo']}",
+                    color: Colors.black87,
+                  ),
+                ),
+
+              /// Feedback
+              if ((ticket['feedback'] ?? '').isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: AppText(
+                    "Feedback: ${ticket['feedback']}",
+                    color: Colors.green,
+                  ),
+                ),
+            ],
           ),
         );
       }).toList(),

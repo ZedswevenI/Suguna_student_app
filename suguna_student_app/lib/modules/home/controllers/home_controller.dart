@@ -75,6 +75,9 @@ class HomeController extends GetxController {
     router.push(AppRoutes.chats);
   }
 
+  void navigateToPtm() {
+    router.push(AppRoutes.toPtm);
+  }
   void navigateToMyFeedback() {
     router.push(AppRoutes.myFeedback);
   }

@@ -43,6 +43,7 @@ class AppStrings {
   static const String packageCompletion = 'Package Completion';
   static const String myFeedback = 'My Feedback';
   static const String myChats = 'Chats';
+  static const String ptm = 'PTM';
 
 
   // Profile

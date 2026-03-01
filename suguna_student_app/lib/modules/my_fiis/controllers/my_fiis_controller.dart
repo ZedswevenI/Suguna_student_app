@@ -5,7 +5,6 @@ import 'package:suguna_student_app/core/services/service_locator.dart';
 class MyFiisController extends GetxController {
   var isLoading = false.obs;
   var fiisData = <Map<String, dynamic>>[].obs;
-
   var fisApiService  = ServiceLocator.get<FiisApiService>();
   @override
   void onInit() {

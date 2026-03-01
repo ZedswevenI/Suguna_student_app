@@ -23,5 +23,6 @@ class AppRoutes {
   static const String questionDetailsView = '/bookmarked-questions-details';
   static const String chats = '/chat_list';
   static const String chatView = '/chat_view';
+  static const String toPtm = '/ptm_list';
 
 }
