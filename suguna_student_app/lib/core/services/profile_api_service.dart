@@ -35,7 +35,7 @@ class ProfileApiService extends ApiService {
 
   Future<Map<String, dynamic>> getBookmarks() async {
     try {
-      final response = await post('/assignment/question/bookmark/list?studentId=8ffa3d68-35e5-456b-b2b2-9508bf239238',body: {
+      final response = await post('/assignment/question/bookmark/list?studentId=${authApiService.getUserData()?['studentId']}',body: {
         'entiId' : authApiService.tenantId ,
       });
       return response;
