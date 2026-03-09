@@ -59,7 +59,8 @@ class HomeController extends GetxController {
   }
 
   void navigateToMyFiis() {
-    router.push(AppRoutes.myFiis);
+    router.push(AppRoutes.subjectsView);
+    // router.push(AppRoutes.myFiis);
   }
 
   void navigateToSupport() {
@@ -67,7 +68,7 @@ class HomeController extends GetxController {
   }
 
   void navigateToPackageCompletionReport() {
-    router.push(AppRoutes.packageCompletionReport);
+    router.push(AppRoutes.subjectsViewPackage);
   }
 
 

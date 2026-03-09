@@ -14,11 +14,20 @@ class MyAttendanceController extends GetxController {
   var selectedDate = DateTime.now().obs;
   var attendanceList = <Map<String, dynamic>>[].obs;
 
+  Map<String,dynamic>? summaryData;
 
   @override
   void onInit() {
     super.onInit();
     loadAttendance(selectedDate.value);
+    loadSummary(selectedDate.value);
+  }
+
+  Future<void> loadSummary(DateTime date) async {
+    final response = await attendanceService.getAttendanceSummary();
+    if(response['status']) {
+      summaryData = response['data']['summary'];
+    }
   }
 
   Future<void> loadAttendance(DateTime date) async {
@@ -33,11 +42,6 @@ class MyAttendanceController extends GetxController {
         0,
         0,
       ).millisecondsSinceEpoch.toString();
-
-      DateTime dates =
-      DateTime.fromMillisecondsSinceEpoch(1771957800000);
-
-      print("Date came ${dates}");
 
       final response = await attendanceService.getAttendance(
         date: formattedDate,

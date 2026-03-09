@@ -101,7 +101,7 @@ class AppStrings {
   static const String active = 'Active';
   static const String inactive = 'Inactive';
   static const String fiisLoadFailed = 'Failed to load FIIS data';
-  static const String noFiisData = 'No FIIS data available';
+  static const String noFiisData = 'No Materials available';
 
   // Support
   static const String supportTitle = 'Support';

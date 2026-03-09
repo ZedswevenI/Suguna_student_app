@@ -165,15 +165,10 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
   // ================= PERCENTAGE TAB =================
 
   Widget _buildAttendancePercentageTab({required bool isTablet}) {
-    final total = controller.attendanceList.length;
 
-    final present = controller.attendanceList
-        .where((e) =>
-    (e['status'] ?? '').toString().toUpperCase() == 'PRESENT')
-        .length;
-
-    final percent = total == 0 ? 0 : (present / total) * 100;
-
+    if(controller.summaryData == null) {
+      return CircularProgressIndicator();
+    }
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Container(
@@ -195,7 +190,7 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
                 color: AppColors.primary),
             const SizedBox(height: 12),
             Text(
-              '${percent.toStringAsFixed(1)}%',
+              '${controller.summaryData?['attendancePercentage'].toStringAsFixed(1)}%',
               style: TextStyle(
                 fontSize: isTablet ? 42 : 32,
                 fontWeight: FontWeight.bold,
@@ -204,16 +199,16 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
             ),
             const SizedBox(height: 12),
             LinearProgressIndicator(
-              value: percent / 100,
+              value: double.parse(controller.summaryData!['attendancePercentage'].toString()),
               minHeight: 10,
               backgroundColor: Colors.grey[200],
               valueColor:
               AlwaysStoppedAnimation(AppColors.primary),
             ),
             const SizedBox(height: 24),
-            _summaryRow('Total Classes', total.toString()),
-            _summaryRow('Present', present.toString()),
-            _summaryRow('Absent', (total - present).toString()),
+            _summaryRow('Total Classes', controller.summaryData!['totalPeriods']!.toString()),
+            _summaryRow('Present', controller.summaryData!['present']!.toString()),
+            _summaryRow('Absent', controller.summaryData!['absent']!.toString()),
           ],
         ),
       ),

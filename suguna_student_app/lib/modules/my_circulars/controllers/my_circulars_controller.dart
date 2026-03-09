@@ -1,10 +1,13 @@
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/services/app_snackbar.dart';
+import 'package:suguna_student_app/core/services/service_locator.dart';
+
+import '../../../core/services/circulars_api_service.dart';
 
 class MyCircularsController extends GetxController {
   var isLoading = false.obs;
-  var studentName = 'AARADHYA SANVI'.obs;
-  var enrolmentNo = '7051622460001'.obs;
-  var batchCode = 'MDUTW46H01'.obs;
+
+  var circularService = ServiceLocator.get<CircularsApiService>();
 
   // Circulars grouped by date
   var circularsByDate = <String, List<Map<String, dynamic>>>{}.obs;
@@ -19,41 +22,37 @@ class MyCircularsController extends GetxController {
 
   Future<void> loadCirculars() async {
     isLoading.value = true;
+
     try {
-      // TODO: Implement API call to load circulars
-      await Future.delayed(const Duration(seconds: 1));
+      final response = await circularService.getCirculars();
 
-      // Sample data grouped by date
-      circularsByDate.value = {
-        'Sunday, November 2, 2025': [
-          {
-            'id': '1',
-            'description': 'Important notice regarding upcoming examinations',
-            'date': '2025-11-02',
-          },
-          {
-            'id': '2',
-            'description': 'Schedule for parent-teacher meeting',
-            'date': '2025-11-02',
-          },
-        ],
-        'Tuesday, September 2, 2025': [
-          {
-            'id': '3',
-            'description': 'Holiday announcement for Independence Day',
-            'date': '2025-09-02',
-          },
-        ],
-      };
+      if (response['status'] == true) {
+        final List data = response['data'];
 
-      // Initialize read status
-      for (var dateGroup in circularsByDate.values) {
-        for (var circular in dateGroup) {
-          final id = circular['id']?.toString() ?? '';
-          if (id.isNotEmpty) {
-            circularReadStatus[id] = false;
-          }
+        Map<String, List<Map<String, dynamic>>> grouped = {};
+
+        for (var item in data) {
+          final publishedAt = item['publishedAt'];
+          final date = DateTime.fromMillisecondsSinceEpoch(publishedAt);
+
+          final formattedDate =
+              "${_weekday(date.weekday)}, ${_month(date.month)} ${date.day}, ${date.year}";
+
+          final circular = {
+            'id': item['circularId'],
+            'description': item['details'] ?? '',
+            'subject': item['subject'] ?? '',
+            'date': date.toIso8601String(),
+            'files': item['files'],
+          };
+
+          grouped.putIfAbsent(formattedDate, () => []);
+          grouped[formattedDate]!.add(circular);
+
+          circularReadStatus[item['circularId']] = item['isRead'] ?? false;
         }
+
+        circularsByDate.value = grouped;
       }
     } catch (e) {
       Get.snackbar('Error', 'Failed to load circulars');
@@ -62,10 +61,44 @@ class MyCircularsController extends GetxController {
     }
   }
 
-  void toggleReadStatus(String circularId) {
+  String _weekday(int weekday) {
+    const days = [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ];
+    return days[weekday - 1];
+  }
+
+  String _month(int month) {
+    const months = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ];
+    return months[month - 1];
+  }
+
+  void toggleReadStatus(String circularId) async {
     if (circularId.isEmpty) return;
-    circularReadStatus[circularId] = !(circularReadStatus[circularId] ?? false);
-    // TODO: Implement API call to update read status
+    if( !(circularReadStatus[circularId] ?? false)) {
+      circularReadStatus[circularId] = !(circularReadStatus[circularId] ?? false);
+      final response = await circularService.markAsRead(circularId);
+      AppSnackbar.show(response['message']);
+    }
   }
 
   bool isRead(String circularId) {

@@ -9,7 +9,6 @@ class TimetableApiService extends ApiService {
     String? date,
   }) async {
     AuthApiService authApiService = AuthApiService();
-
     try {
       final response = await post(
         '/student/getimetable',

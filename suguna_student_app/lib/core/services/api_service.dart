@@ -4,6 +4,9 @@ import 'package:dio/dio.dart';
 class ApiService {
   // Base URL - Update this with your actual API base URL
   static const String baseUrl = 'http://143.110.182.180:3012/api/crm';
+  // static const String baseUrl = 'http://143.110.191.245:3012/api/crm';
+  // static const String baseUrl = 'http://172.20.10.5:3012/api/crm';
+
 
   // Timeout duration
   static const Duration timeout = Duration(seconds: 30);

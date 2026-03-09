@@ -169,7 +169,7 @@ class SupportView extends GetView<SupportController> {
               maxLines: isTablet ? 6 : 4,
             ),
             const SizedBox(height: 24),
-            _captchaSection(isTablet),
+            // _captchaSection(isTablet),
             const SizedBox(height: 24),
             _submitButton(isTablet),
           ],
@@ -252,24 +252,34 @@ class SupportView extends GetView<SupportController> {
   }
 
   Widget _submitButton(bool isTablet) {
-    return SizedBox(
+    return Obx(() => SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: controller.submitTicket,
+        onPressed: controller.isLoading.value ? null : controller.submitTicket,
         style: ElevatedButton.styleFrom(
           padding: EdgeInsets.symmetric(vertical: isTablet ? 18 : 14),
           backgroundColor: AppColors.primary,
-          shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
-        child: AppText(
+        child: controller.isLoading.value
+            ? const SizedBox(
+          height: 22,
+          width: 22,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Colors.white,
+          ),
+        )
+            : AppText(
           AppStrings.createSupportTicket,
           style: AppTextStyle.titleMedium,
           fontWeight: FontWeight.bold,
           color: Colors.white,
         ),
       ),
-    );
+    ));
   }
 
   // ---------------------------------------------------------------------------

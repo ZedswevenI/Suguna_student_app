@@ -29,7 +29,7 @@ class MyProfileController extends GetxController {
           'name': response['data']['student']['name'],
           'enrolmentNo': response['data']['admissionNo'],
           'programName': response['data']['programName'],
-          'batchCode': response['data']['programCode'],
+          'batchCode': response['data']['batchCode'],
           'studyCentre': response['data']['centerName'],
           'goal': 'NEET',
           'preparationMode': 'Online',

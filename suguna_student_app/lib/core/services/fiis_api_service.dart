@@ -6,16 +6,27 @@ class FiisApiService extends ApiService {
   /// Get FIIS data
 
   AuthApiService authApiService = AuthApiService();
-  Future<Map<String, dynamic>> getFiisData() async {
+  Future<Map<String, dynamic>> getFiisData(String subjectId) async {
     try {
       final response = await post('/student/getmymaterials',body : {
         'tenantId' : authApiService.tenantId ,
-        'studentNo' :  authApiService.admissionNo
+        'studentNo' :  authApiService.admissionNo,
+        'subjectId': subjectId
       });
       return response;
     } catch (e) {
       rethrow;
     }
+  }
+
+  Future<Map<String, dynamic>> getFiisSubjects() async {
+    return await post(
+      '/student/getmymaterials/report',
+      body: {
+        'tenantId': authApiService.tenantId,
+        'studentNo': authApiService.admissionNo,
+      },
+    );
   }
 
   Future<Map<String, dynamic>> listPtm() async {
@@ -31,7 +42,7 @@ class FiisApiService extends ApiService {
 
   Future<dynamic> downloadQuestionImage(String url) async {
     return await post(
-      '/assignment/question/image/download',
+      '/ims/download',
       body: {
         "url": url,
       },

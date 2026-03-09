@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/services/app_snackbar.dart';
 import 'package:suguna_student_app/core/services/auth_api_service.dart';
 
 import '../../../core/services/service_locator.dart';
@@ -15,7 +16,7 @@ class MyTimetableController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadTimetableData();
+    // loadTimetableData();
   }
 
   String _formatLabel(DateTime date) {
@@ -26,16 +27,24 @@ class MyTimetableController extends GetxController {
   Future<void> loadTimetableData() async {
     isLoading.value = true;
     try {
+
       final today = DateTime.now();
 
-      availableDates.value = List.generate(7, (index) {
+      final remainingDays = 7 - today.weekday;
+
+      availableDates.value = List.generate(remainingDays + 1, (index) {
         final date = today.add(Duration(days: index));
 
-        return {'label': _formatLabel(date), 'date': date};
+        return {
+          'label': _formatLabel(date),
+          'date': date
+        };
       });
 
       // Load timetable for today
-      loadTimetableForDate(availableDates[selectedDateIndex.value]['date']);
+      loadTimetableForDate(
+          availableDates[selectedDateIndex.value]['date']);
+
     } catch (e) {
       Get.snackbar('Error', 'Failed to load timetable');
     } finally {
@@ -52,19 +61,16 @@ class MyTimetableController extends GetxController {
   Future<void> loadTimetableForDate(DateTime selectedDate) async {
     isLoading.value = true;
     try {
-      final formattedDate = DateTime(
+      final formattedDate = DateTime.utc(
         selectedDate.year,
         selectedDate.month,
         selectedDate.day,
         0,
         0,
         0,
-      ).microsecondsSinceEpoch.toString();
+      ).millisecondsSinceEpoch.toString();
 
-      // 🔥 Send this to API
-      // Example:
       final response = await _apiService.getTimetable(date: formattedDate);
-
       final data = response['data'];
       final periods = data['periods'] as List;
 
@@ -77,8 +83,9 @@ class MyTimetableController extends GetxController {
           'faculty': period['facultyName'] ?? 'N/A',
         };
       }).toList();
+      update();
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load timetable for date');
+      AppSnackbar.show(e.toString(),type: SnackType.error);
     } finally {
       isLoading.value = false;
     }

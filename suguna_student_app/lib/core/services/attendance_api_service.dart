@@ -26,7 +26,18 @@ class AttendanceApiService extends ApiService {
   /// Get attendance summary
   Future<Map<String, dynamic>> getAttendanceSummary() async {
     try {
-      final response = await get('/attendance/summary');
+      final academicYear = getAcademicYearDates();
+
+      final response = await post(
+        '/student/getattendance/report',
+        body: {
+          "tenantId": authApiService.tenantId,
+          "studentNo": authApiService.admissionNo,
+          "fromDate": academicYear["fromDate"],
+          "toDate": academicYear["toDate"],
+        },
+      );
+
       return response;
     } catch (e) {
       rethrow;
@@ -44,6 +55,28 @@ class AttendanceApiService extends ApiService {
     } catch (e) {
       rethrow;
     }
+  }
+
+  Map<String, int> getAcademicYearDates() {
+    final now = DateTime.now();
+
+    late DateTime start;
+    late DateTime end;
+
+    if (now.month >= 6) {
+      // June → Dec (current academic year)
+      start = DateTime(now.year, 6, 1);
+      end = DateTime(now.year + 1, 5, 31, 23, 59, 59);
+    } else {
+      // Jan → May (previous academic year start)
+      start = DateTime(now.year - 1, 6, 1);
+      end = DateTime(now.year, 5, 31, 23, 59, 59);
+    }
+
+    return {
+      "fromDate": start.millisecondsSinceEpoch,
+      "toDate": end.millisecondsSinceEpoch,
+    };
   }
 }
 

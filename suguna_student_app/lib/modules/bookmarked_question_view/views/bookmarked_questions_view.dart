@@ -12,6 +12,9 @@ class BookmarkedQuestionsView
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadQuestions();
+    });
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7FB),
       appBar: AppAppBar(title: 'Bookmarked Questions',),
@@ -36,7 +39,7 @@ class BookmarkedQuestionsView
                 });
               },
             ) : Center(
-              child: Text("No topics found"),
+              child: Text("No bookmarked questions"),
             );
           })
           

@@ -19,6 +19,7 @@ import 'package:suguna_student_app/modules/my_feedback/bindings/my_feedback_bind
 import 'package:suguna_student_app/modules/my_feedback/views/my_feedback_view.dart';
 import 'package:suguna_student_app/modules/my_fiis/bindings/my_fiis_binding.dart';
 import 'package:suguna_student_app/modules/my_fiis/views/my_fiis_view.dart';
+import 'package:suguna_student_app/modules/my_fiis/views/subjects_view.dart';
 import 'package:suguna_student_app/modules/my_performance_report/bindings/my_performance_report_binding.dart';
 import 'package:suguna_student_app/modules/my_performance_report/views/my_performance_report_view.dart';
 import 'package:suguna_student_app/modules/my_profile/bindings/my_profile_binding.dart';
@@ -38,6 +39,7 @@ import '../../main.dart';
 import '../../modules/assesement/views/questions_screen.dart';
 import '../../modules/chats/chat_conversation_ui.dart';
 import '../../modules/chats/chat_screen.dart';
+import '../../modules/package_completion_report/views/package_subjects_view.dart';
 import '../../modules/package_completion_report/views/pdf_viewer_page.dart';
 
 class RouteConfig {
@@ -124,8 +126,22 @@ class RouteConfig {
       GoRoute(
         path: AppRoutes.myFiis,
         builder: (context, state) {
-          MyFiisBinding().dependencies();
+          // MyFiisBinding().dependencies();
           return const MyFiisView();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.subjectsView,
+        builder: (context, state) {
+          MyFiisBinding().dependencies();
+          return const SubjectMaterialsView();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.subjectsViewPackage,
+        builder: (context, state) {
+          PackageCompletionReportBinding().dependencies();
+          return const PackageSubjectsView();
         },
       ),
       GoRoute(

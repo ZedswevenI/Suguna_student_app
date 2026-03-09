@@ -12,6 +12,9 @@ class AppRoutes {
   static const String myAttendance = '/my-attendance';
   static const String myPerformanceReport = '/my-performance-report';
   static const String myFiis = '/my-fiis';
+  static const String subjectsView = '/subjects';
+  static const String subjectsViewPackage = '/subjects_package';
+
   static const String support = '/support';
   static const String packageCompletionReport = '/package-completion-report';
   static const String myFeedback = '/my-feedback';

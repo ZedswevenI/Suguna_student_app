@@ -13,12 +13,17 @@ class MyTimetableView extends GetView<MyTimetableController> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadTimetableData();
+    });
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const AppAppBar(title: AppStrings.myTimetable),
       body: Obx(() {
-        if (controller.isLoading.value && controller.timetableData.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+        if (controller.isLoading.value) {
+          return SizedBox(
+              height: 200,
+              child: const Center(child: CircularProgressIndicator()));
         }
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -50,28 +55,36 @@ class MyTimetableView extends GetView<MyTimetableController> {
             child: _buildDateButtons(context, isTablet: false),
           ),
           const SizedBox(height: 24),
-          // Timetable Entries
-          if (controller.timetableData.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: AppText(
-                AppStrings.noTimetableForDate,
-                style: AppTextStyle.bodyLarge,
-                color: Colors.grey,
-              ),
-            )
-          else
-            ...controller.timetableData.map(
-              (entry) => _buildTimetableEntry(
-                context,
-                batchCode: entry['batchCode'] ?? '',
-                venue: entry['venue'] ?? '',
-                description: entry['description'] ?? '',
-                timing: entry['timing'] ?? '',
-                faculty: entry['faculty'] ?? '',
-                isTablet: false,
-              ),
+        Obx(() {
+          if (controller.isLoading.value && controller.timetableData.isEmpty) {
+            return SizedBox(
+                height: 200,
+                child: const Center(child: CircularProgressIndicator()));
+          }
+          return controller.timetableData.isEmpty ? Padding(
+            padding: const EdgeInsets.all(24),
+            child: AppText(
+              AppStrings.noTimetableForDate,
+              style: AppTextStyle.bodyLarge,
+              color: Colors.grey,
             ),
+          ) : Column(
+            children: [
+              ...controller.timetableData.map(
+                    (entry) => _buildTimetableEntry(
+                  context,
+                  batchCode: entry['batchCode'] ?? '',
+                  venue: entry['venue'] ?? '',
+                  description: entry['description'] ?? '',
+                  timing: entry['timing'] ?? '',
+                  faculty: entry['faculty'] ?? '',
+                  isTablet: false,
+                ),
+              )
+            ],
+          );
+        }),
+
           const SizedBox(height: 24),
         ],
       ),
@@ -104,29 +117,36 @@ class MyTimetableView extends GetView<MyTimetableController> {
                 child: _buildDateButtons(context, isTablet: true),
               ),
               const SizedBox(height: 32),
-              // Timetable Entries
-              if (controller.timetableData.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(48),
-                  child: AppText(
-                    AppStrings.noTimetableForDate,
-                    style: AppTextStyle.bodyLarge,
-                    color: Colors.grey,
-                    fontSize: 20,
-                  ),
-                )
-              else
-                ...controller.timetableData.map(
-                  (entry) => _buildTimetableEntry(
-                    context,
-                    batchCode: entry['batchCode'] ?? '',
-                    venue: entry['venue'] ?? '',
-                    description: entry['description'] ?? '',
-                    timing: entry['timing'] ?? '',
-                    faculty: entry['faculty'] ?? '',
-                    isTablet: true,
-                  ),
+              Obx(() {
+                // if (controller.isLoading.value && controller.timetableData.isEmpty) {
+                //   return SizedBox(
+                //       height: 200,
+                //       child: const Center(child: CircularProgressIndicator()));
+                // }
+               return  controller.timetableData.isEmpty ? Padding(
+                padding: const EdgeInsets.all(48),
+                child: AppText(
+                  AppStrings.noTimetableForDate,
+                  style: AppTextStyle.bodyLarge,
+                  color: Colors.grey,
+                  fontSize: 20,
                 ),
+                ) : Column(
+                 children: [
+                   ...controller.timetableData.map(
+                         (entry) => _buildTimetableEntry(
+                       context,
+                       batchCode: entry['batchCode'] ?? '',
+                       venue: entry['venue'] ?? '',
+                       description: entry['description'] ?? '',
+                       timing: entry['timing'] ?? '',
+                       faculty: entry['faculty'] ?? '',
+                       isTablet: true,
+                     ),
+                   )
+                 ],
+               );
+              }),
               const SizedBox(height: 32),
             ],
           ),

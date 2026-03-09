@@ -5,7 +5,6 @@ import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
-import 'package:suguna_student_app/core/widgets/app_rich_text.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/my_circulars/controllers/my_circulars_controller.dart';
 
@@ -16,6 +15,9 @@ class MyCircularsView extends GetView<MyCircularsController> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadCirculars();
+    });
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const AppAppBar(title: AppStrings.myCirculars),
@@ -36,15 +38,12 @@ class MyCircularsView extends GetView<MyCircularsController> {
     );
   }
 
-  // Mobile Layout
+  // ── Mobile Layout ──────────────────────────────────────────────────────────
   Widget _buildMobileLayout(BuildContext context) {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Section
-          _buildHeader(context, isTablet: false),
-          // Circulars Content
           if (controller.circularsByDate.isEmpty)
             const Padding(
               padding: EdgeInsets.all(24),
@@ -57,20 +56,16 @@ class MyCircularsView extends GetView<MyCircularsController> {
               ),
             )
           else
-            ...controller.circularsByDate.entries.toList().map((entry) {
-              return _buildDateGroup(
-                context,
-                entry.key,
-                entry.value,
-                isTablet: false,
-              );
+            ...controller.circularsByDate.entries.map((entry) {
+              return _buildDateGroup(context, entry.key, entry.value,
+                  isTablet: false);
             }),
         ],
       ),
     );
   }
 
-  // Tablet/iPad Layout
+  // ── Tablet Layout ──────────────────────────────────────────────────────────
   Widget _buildTabletLayout(BuildContext context) {
     return Center(
       child: ConstrainedBox(
@@ -79,9 +74,6 @@ class MyCircularsView extends GetView<MyCircularsController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Section
-              _buildHeader(context, isTablet: true),
-              // Circulars Content
               if (controller.circularsByDate.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(48),
@@ -95,13 +87,9 @@ class MyCircularsView extends GetView<MyCircularsController> {
                   ),
                 )
               else
-                ...controller.circularsByDate.entries.toList().map((entry) {
-                  return _buildDateGroup(
-                    context,
-                    entry.key,
-                    entry.value,
-                    isTablet: true,
-                  );
+                ...controller.circularsByDate.entries.map((entry) {
+                  return _buildDateGroup(context, entry.key, entry.value,
+                      isTablet: true);
                 }),
             ],
           ),
@@ -110,178 +98,43 @@ class MyCircularsView extends GetView<MyCircularsController> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, {required bool isTablet}) {
+  Widget _avatarIcon({required double size, required double iconSize}) {
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isTablet ? 32 : 16),
-      child: isTablet
-          ? Row(
-              children: [
-                Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.backgroundLight,
-                    border: Border.all(color: Colors.lightBlue[300]!, width: 2),
-                  ),
-                  child: Icon(
-                    Icons.school,
-                    size: 40,
-                    color: Colors.lightBlue[600],
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Obx(
-                  () => AppText(
-                    controller.studentName.value,
-                    style: AppTextStyle.titleLarge,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                    fontSize: 22,
-                  ),
-                ),
-                const Spacer(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    AppText(
-                      AppStrings.enrolmentNo,
-                      style: AppTextStyle.labelMedium,
-                      color: Colors.grey[600],
-                      fontSize: 16,
-                    ),
-                    const SizedBox(height: 4),
-                    Obx(
-                      () => AppText(
-                        controller.enrolmentNo.value,
-                        style: AppTextStyle.bodyLarge,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 32),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    AppText(
-                      AppStrings.batchCode,
-                      style: AppTextStyle.labelMedium,
-                      color: Colors.grey[600],
-                      fontSize: 16,
-                    ),
-                    const SizedBox(height: 4),
-                    Obx(
-                      () => AppText(
-                        controller.batchCode.value,
-                        style: AppTextStyle.bodyLarge,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.backgroundLight,
-                        border: Border.all(
-                          color: AppColors.accentLight,
-                          width: 2,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.school,
-                        size: 28,
-                        color: AppColors.accent,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Obx(
-                        () => Text(
-                          controller.studentName.value,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppStrings.enrolmentNo,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Obx(
-                          () => Text(
-                            controller.enrolmentNo.value,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          AppStrings.batchCode,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Obx(
-                          () => Text(
-                            controller.batchCode.value,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.backgroundLight,
+        border: Border.all(color: AppColors.accentLight, width: 2),
+      ),
+      child: Icon(Icons.school, size: iconSize, color: AppColors.accent),
     );
   }
 
+  Widget _headerInfo(
+      String label, String value, bool alignEnd, bool isTablet) {
+    return Obx(() => Column(
+      crossAxisAlignment:
+      alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      children: [
+        AppText(
+          label,
+          style: AppTextStyle.labelMedium,
+          color: AppColors.textSecondary,
+          fontSize: isTablet ? 16 : 12,
+        ),
+        const SizedBox(height: 4),
+        AppText(
+          value,
+          style: AppTextStyle.bodyMedium,
+          fontWeight: FontWeight.w500,
+          fontSize: isTablet ? 18 : 14,
+        ),
+      ],
+    ));
+  }
 
+  // ── Date group ─────────────────────────────────────────────────────────────
   Widget _buildDateGroup(
       BuildContext context,
       String date,
@@ -290,22 +143,17 @@ class MyCircularsView extends GetView<MyCircularsController> {
       }) {
     return Padding(
       padding: EdgeInsets.only(
-        top: isTablet ? 24 : 16,
-        bottom: isTablet ? 16 : 12,
-      ),
+          top: isTablet ? 24 : 16, bottom: isTablet ? 16 : 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Date header (modern pill)
+          // Date pill
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isTablet ? 32 : 16,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: isTablet ? 32 : 16),
             child: Container(
               padding: EdgeInsets.symmetric(
-                vertical: isTablet ? 10 : 8,
-                horizontal: isTablet ? 20 : 16,
-              ),
+                  vertical: isTablet ? 10 : 8,
+                  horizontal: isTablet ? 20 : 16),
               decoration: BoxDecoration(
                 color: AppColors.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(24),
@@ -318,14 +166,10 @@ class MyCircularsView extends GetView<MyCircularsController> {
               ),
             ),
           ),
-
           const SizedBox(height: 12),
-
           Padding(
             padding: EdgeInsets.only(
-              left: isTablet ? 40 : 20,
-              right: isTablet ? 40 : 16,
-            ),
+                left: isTablet ? 40 : 20, right: isTablet ? 40 : 16),
             child: Column(
               children: circulars.asMap().entries.map((entry) {
                 return _buildCircularEntry(
@@ -342,6 +186,7 @@ class MyCircularsView extends GetView<MyCircularsController> {
     );
   }
 
+  // ── Circular entry card ────────────────────────────────────────────────────
   Widget _buildCircularEntry(
       BuildContext context,
       Map<String, dynamic> circular, {
@@ -351,16 +196,20 @@ class MyCircularsView extends GetView<MyCircularsController> {
     final circularId = circular['id']?.toString() ?? '';
     if (circularId.isEmpty) return const SizedBox.shrink();
 
+    final hasFiles = (circular['files'] as List?)?.isNotEmpty ?? false;
+
     return Obx(() {
       final isRead = controller.isRead(circularId);
       return InkWell(
-        onTap: (){
-          context.push(AppRoutes.viewCirculars);
+        onTap: () {
+          // Pass the full circular map as extra
+          context.push(AppRoutes.viewCirculars, extra: circular);
         },
+        borderRadius: BorderRadius.circular(16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Timeline + dot
+            // ── Timeline dot + line ──────────────────────────────────
             Column(
               children: [
                 Container(
@@ -368,9 +217,7 @@ class MyCircularsView extends GetView<MyCircularsController> {
                   height: 12,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isRead
-                        ? Colors.green
-                        : AppColors.primary,
+                    color: isRead ? Colors.green : AppColors.primary,
                   ),
                 ),
                 if (!isLast)
@@ -381,15 +228,12 @@ class MyCircularsView extends GetView<MyCircularsController> {
                   ),
               ],
             ),
-
             const SizedBox(width: 16),
 
-            // Card
+            // ── Card ─────────────────────────────────────────────────
             Expanded(
               child: Container(
-                margin: EdgeInsets.only(
-                  bottom: isTablet ? 24 : 16,
-                ),
+                margin: EdgeInsets.only(bottom: isTablet ? 24 : 16),
                 padding: EdgeInsets.all(isTablet ? 20 : 16),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -405,38 +249,81 @@ class MyCircularsView extends GetView<MyCircularsController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Subject
                     AppText(
-                      circular['description'] ??
-                          AppStrings.description,
+                      circular['subject'] ?? '',
                       style: AppTextStyle.bodyMedium,
-                      fontSize: isTablet ? 18 : null,
+                      fontWeight: FontWeight.w600,
+                      fontSize: isTablet ? 17 : 14,
                       color: AppColors.textPrimary,
                     ),
-
-                    const SizedBox(height: 12),
-
+                    const SizedBox(height: 6),
+                    // Details preview
+                    AppText(
+                      circular['description'] ?? '',
+                      style: AppTextStyle.bodySmall,
+                      fontSize: isTablet ? 15 : 13,
+                      color: AppColors.textSecondary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
-                        Checkbox(
-                          value: isRead,
-                          onChanged: (_) {
-                            controller.toggleReadStatus(circularId);
-                          },
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4),
+                        // PDF badge
+                        if (hasFiles)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.red.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.picture_as_pdf,
+                                    size: 14, color: Colors.red),
+                                const SizedBox(width: 4),
+                                AppText(
+                                  'PDF',
+                                  style: AppTextStyle.bodySmall,
+                                  color: Colors.red,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        const Spacer(),
+                        // Mark as read
                         GestureDetector(
-                          onTap: () {
-                            controller.toggleReadStatus(circularId);
-                          },
-                          child: AppText(
-                            AppStrings.markAsRead,
-                            style: AppTextStyle.bodyMedium,
-                            fontSize: isTablet ? 16 : null,
-                            color: isRead
-                                ? Colors.green
-                                : AppColors.textSecondary,
+                          onTap: () => controller.toggleReadStatus(circularId),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: Checkbox(
+                                  value: isRead,
+                                  onChanged: (_) =>
+                                      controller.toggleReadStatus(circularId),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(4)),
+                                  materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              AppText(
+                                AppStrings.markAsRead,
+                                style: AppTextStyle.bodySmall,
+                                fontSize: isTablet ? 14 : 12,
+                                color: isRead
+                                    ? Colors.green
+                                    : AppColors.textSecondary,
+                              ),
+                            ],
                           ),
                         ),
                       ],

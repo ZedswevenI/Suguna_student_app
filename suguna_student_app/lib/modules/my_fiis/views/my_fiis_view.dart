@@ -12,6 +12,9 @@ class MyFiisView extends GetView<MyFiisController> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // controller.loadFiisData();
+    });
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6F9),
       appBar: const AppAppBar(title: AppStrings.myFiis),
@@ -102,6 +105,15 @@ class _MaterialCard extends StatelessWidget {
     final String description = item['description'] ?? '';
     final String status = item['status'] ?? '';
     final int classNo = item['classNo'] ?? 0;
+
+    final String subjectName =
+        item['subjectId']?['subjectName'] ?? '';
+
+    final String topicName =
+        item['topicId']?['topicName'] ?? '';
+
+    final String subTopicName =
+        item['subTopicId']?['subTopicName'] ?? '';
     final List attachments = item['attachmentUrl'] ?? [];
     final bool isActive = status.toLowerCase() == 'active';
 
@@ -204,12 +216,35 @@ class _MaterialCard extends StatelessWidget {
                         label: 'Class $classNo',
                         isTablet: isTablet,
                       ),
+
+                    if (subjectName.isNotEmpty)
+                      _MetaBadge(
+                        icon: Icons.book_outlined,
+                        label: subjectName,
+                        isTablet: isTablet,
+                      ),
+
+                    if (topicName.isNotEmpty)
+                      _MetaBadge(
+                        icon: Icons.topic_outlined,
+                        label: topicName,
+                        isTablet: isTablet,
+                      ),
+
+                    if (subTopicName.isNotEmpty)
+                      _MetaBadge(
+                        icon: Icons.subtitles_outlined,
+                        label: subTopicName,
+                        isTablet: isTablet,
+                      ),
+
                     if (availableFrom != null)
                       _MetaBadge(
                         icon: Icons.calendar_today_outlined,
                         label: 'From $availableFrom',
                         isTablet: isTablet,
                       ),
+
                     if (availableUntil != null)
                       _MetaBadge(
                         icon: Icons.event_busy_outlined,

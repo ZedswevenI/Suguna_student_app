@@ -17,6 +17,7 @@ class PackageCompletionReportView
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const AppAppBar(title: AppStrings.packageCompletionReport),
@@ -87,16 +88,10 @@ class PackageCompletionReportView
                 ElevatedButton(
                   onPressed: () async {
                     final url = packageData['attachmentUrl'];
-
-                    final filePath =
-                    await controller.openPackagePdf(url);
-
-                    if (filePath != null) {
-                      RouteConfig.router.pushNamed(
-                        'pdfViewer',
-                        extra: filePath,
-                      );
-                    }
+                    RouteConfig.router.pushNamed(
+                      'pdfViewer',
+                      extra: url,
+                    );
                   },
                   child: const Text("View Report"),
                 )
@@ -178,12 +173,7 @@ class PackageCompletionReportView
                 ElevatedButton(
                   onPressed: () async {
                     final url = packageData['attachmentUrl'];
-                    final filePath =
-                    await controller.openPackagePdf(url);
-
-                    if (filePath != null) {
-                      context.push('/pdf-viewer', extra: filePath);
-                    }
+                    context.push('/pdf-viewer', extra: url);
                   },
                   child: const Text("View PDF"),
                 )

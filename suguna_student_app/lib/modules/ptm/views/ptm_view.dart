@@ -9,6 +9,9 @@ class PtmView extends GetView<PtmController> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadPtm();
+    });
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6F9),
       appBar: const AppAppBar(title: "Parent Teacher Meeting"),
@@ -63,11 +66,13 @@ class PtmView extends GetView<PtmController> {
             mainAxisAlignment:
             MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                ptm['studentName'] ?? '',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+              Flexible(
+                child: Text(
+                  ptm['studentName'] ?? '',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
               ),
               _statusBadge(status),
@@ -231,18 +236,20 @@ class PtmView extends GetView<PtmController> {
       color = Colors.grey;
     }
 
-    return Container(
-      padding:
-      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.bold,
+    return Flexible(
+      child: Container(
+        padding:
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          status,
+          style: TextStyle(
+            color: color,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

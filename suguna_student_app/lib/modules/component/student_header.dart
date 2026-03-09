@@ -60,8 +60,8 @@ class StudentHeader extends StatelessWidget {
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
             fontSize: 22,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            overflow: TextOverflow.visible,
           ),
         ),
 

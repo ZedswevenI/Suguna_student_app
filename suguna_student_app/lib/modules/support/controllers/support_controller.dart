@@ -132,6 +132,7 @@ class SupportController extends GetxController {
       selectedArea.value = '';
       generateSecurityCode();
       loadSupportTickets();
+      isLoading.value = false;
     } catch (e) {
       Get.snackbar(AppStrings.error, AppStrings.ticketCreateFailed);
     } finally {
