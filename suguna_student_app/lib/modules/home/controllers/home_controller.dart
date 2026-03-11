@@ -42,6 +42,10 @@ class HomeController extends GetxController {
     router.push(AppRoutes.studentActivityView);
   }
 
+  void navigateToCalendarActivity() {
+    router.push(AppRoutes.calendarActivity);
+  }
+
   void navigateToMyTimetable() {
     router.push(AppRoutes.myTimetable);
   }

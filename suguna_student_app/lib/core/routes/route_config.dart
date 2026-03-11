@@ -10,6 +10,8 @@ import 'package:suguna_student_app/modules/bookmarked_question_view/views/bookma
 import 'package:suguna_student_app/modules/bookmarked_question_view/views/question_details_view.dart';
 import 'package:suguna_student_app/modules/home/bindings/home_binding.dart';
 import 'package:suguna_student_app/modules/home/views/home_view.dart';
+import 'package:suguna_student_app/modules/calendar_activity/bindings/calendar_activity_bindings.dart';
+import 'package:suguna_student_app/modules/calendar_activity/views/calendar_activity_view.dart';
 import 'package:suguna_student_app/modules/my_attendance/bindings/my_attendance_binding.dart';
 import 'package:suguna_student_app/modules/my_attendance/views/my_attendance_view.dart';
 import 'package:suguna_student_app/modules/my_circulars/bindings/my_circulars_binding.dart';
@@ -190,6 +192,14 @@ class RouteConfig {
         builder: (context, state) {
           StudentActivityBindings().dependencies();
           return const StudentActivityView();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.calendarActivity,
+        builder: (context, state) {
+          CalendarActivityBindings().dependencies();
+          return const CalendarActivityView();
         },
       ),
 

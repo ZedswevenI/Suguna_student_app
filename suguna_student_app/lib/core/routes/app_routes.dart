@@ -22,6 +22,7 @@ class AppRoutes {
   static const String mainAssessmentPage = '/assessment-page';
   static const String viewCirculars = '/view-circulars';
   static const String studentActivityView = '/student-activity';
+  static const String calendarActivity = '/calendar-activity';
   static const String bookmarkedQuestionsView = '/bookmarked-questions';
   static const String questionDetailsView = '/bookmarked-questions-details';
   static const String chats = '/chat_list';
