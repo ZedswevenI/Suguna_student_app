@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/main.dart';
+import '../../../core/resources/app_strings.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../controllers/my_fiis_controller.dart';
 
 class SubjectMaterialsView extends GetView<MyFiisController> {
@@ -11,7 +13,7 @@ class SubjectMaterialsView extends GetView<MyFiisController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Subjects")),
+      appBar: const AppAppBar(title: AppStrings.myFiis),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());

@@ -110,10 +110,10 @@ class _MaterialCard extends StatelessWidget {
         item['subjectId']?['subjectName'] ?? '';
 
     final String topicName =
-        item['topicId']?['topicName'] ?? '';
+        item['topicId'] is Map ? '' : item['topicId'] ?? '';
 
     final String subTopicName =
-        item['subTopicId']?['subTopicName'] ?? '';
+    item['subTopicId'] is Map ? '' : item['subTopicId'] ?? '';
     final List attachments = item['attachmentUrl'] ?? [];
     final bool isActive = status.toLowerCase() == 'active';
 

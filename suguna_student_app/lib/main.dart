@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:no_screenshot/no_screenshot.dart';
 import 'package:suguna_student_app/core/routes/route_config.dart';
 import 'package:suguna_student_app/core/services/service_locator.dart';
 import 'package:suguna_student_app/core/theme/app_theme.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async{
+  WidgetsFlutterBinding.ensureInitialized();
   // Initialize services
   await GetStorage.init();
+  final noScreenshot = NoScreenshot.instance;
+  await noScreenshot.screenshotOff();
   ServiceLocator.setupServices();
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
 
   @override
   Widget build(BuildContext context) {

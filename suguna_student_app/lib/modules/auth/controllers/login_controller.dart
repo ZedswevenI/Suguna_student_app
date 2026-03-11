@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +9,7 @@ import '../../../core/services/app_snackbar.dart';
 import '../../../core/services/auth_api_service.dart';
 
 class LoginController extends GetxController {
-  final usernameController = TextEditingController(text: '1154642680002');
+  final usernameController = TextEditingController(text: kDebugMode ? '1154642680002' : '');
   // 1154642680002
   final passwordController = TextEditingController();
   final formKey = GlobalKey<FormState>();

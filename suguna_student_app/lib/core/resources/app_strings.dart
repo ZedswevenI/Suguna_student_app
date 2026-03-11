@@ -38,9 +38,9 @@ class AppStrings {
 
 
   static const String performanceReport = 'Performance Report';
-  static const String myFiis = 'Study Materials';
+  static const String myFiis = 'My Library';
   static const String support = 'Support';
-  static const String packageCompletion = 'Package Completion';
+  static const String packageCompletion = 'Study materials';
   static const String myFeedback = 'My Feedback';
   static const String myChats = 'Chats';
   static const String ptm = 'PTM';
@@ -136,7 +136,7 @@ class AppStrings {
   static const String closed = 'Closed';
 
   // Package Completion Report
-  static const String packageCompletionReport = 'Package Completion Report';
+  static const String packageCompletionReport = 'Study materials';
   static const String studyPackageCompletionReport =
       'Study Package Completion Report';
   static const String progress = 'Progress';

@@ -51,7 +51,7 @@ dependencies:
   flutter_pdfview: ^1.4.4
   path_provider: ^2.1.5
   get_storage: ^2.1.1
-
+  no_screenshot: ^1.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

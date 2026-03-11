@@ -200,7 +200,7 @@ class RouteConfig {
           final filePath = state.extra as String;
           return PdfViewerPage(
             filePath: filePath,
-            title: 'Package Completion Report',
+            title: 'File',
           );
         },
       ),

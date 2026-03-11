@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/main.dart';
+import '../../../core/resources/app_strings.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../controllers/package_completion_report_controller.dart';
 
 class PackageSubjectsView extends GetView<PackageCompletionReportController> {
@@ -12,7 +14,7 @@ class PackageSubjectsView extends GetView<PackageCompletionReportController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Subjects")),
+      appBar: const AppAppBar(title: AppStrings.packageCompletionReport),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
