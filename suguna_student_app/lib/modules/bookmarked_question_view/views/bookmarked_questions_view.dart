@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
-import '../../../core/routes/app_routes.dart';
-import '../../../core/routes/route_config.dart';
 import '../controllers/bookmarked_questions_controller.dart';
 import 'question_detail_view.dart';
 
@@ -41,8 +39,17 @@ class BookmarkedQuestionsView
             ) : Center(
               child: Text("No bookmarked questions"),
             );
-          })
-          
+          }),
+
+          // Loading overlay while images are being processed
+          Obx(() => controller.isProcessingImages.value
+              ? Container(
+                  color: Colors.black26,
+                  child: const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              : const SizedBox.shrink()),
 
         ],
       ),
@@ -157,49 +164,50 @@ class BookmarkedQuestionsView
   /// QUESTION TILE (MODERN + OPTIONS)
   /// ============================
   Widget _questionTile(Question question) {
-    return Container(
-      margin:
-      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.bookmark, color: Colors.blue),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              question.text,
-              style: const TextStyle(fontSize: 14),
+    return InkWell(
+      onTap: () => controller.navigateToQuestion(question),
+      child: Container(
+        margin:
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.bookmark, color: Colors.blue),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                question.text,
+                style: const TextStyle(fontSize: 14),
+              ),
             ),
-          ),
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              if (value == 'view') {
-                controller.question = question;
-                controller.options = question.options ?? [];
-                RouteConfig.router.push(AppRoutes.questionDetailsView);
-              } else if (value == 'remove') {
-                controller.removeBookmark(question.bookmarkId);
-              } else if (value == 'share') {
-                // TODO: Implement share
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'view',
-                child: Text('View'),
-              ),
-              PopupMenuItem(
-                value: 'remove',
-                child: Text('Remove Bookmark'),
-              ),
-            ],
-          ),
-        ],
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'view') {
+                  controller.navigateToQuestion(question);
+                } else if (value == 'remove') {
+                  controller.removeBookmark(question.bookmarkId);
+                } else if (value == 'share') {
+                  // TODO: Implement share
+                }
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'view',
+                  child: Text('View'),
+                ),
+                PopupMenuItem(
+                  value: 'remove',
+                  child: Text('Remove Bookmark'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

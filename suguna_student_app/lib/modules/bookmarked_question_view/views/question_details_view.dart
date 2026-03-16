@@ -28,20 +28,21 @@ class QuestionDetailView extends GetView<BookmarkedQuestionsController> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.textWhite,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
-              // crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                QuestionOptionsWidget(),
-              ],
+      body: GetBuilder<BookmarkedQuestionsController>(
+        builder: (_) => SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.textWhite,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                children: [
+                  QuestionOptionsWidget(),
+                ],
+              ),
             ),
           ),
         ),

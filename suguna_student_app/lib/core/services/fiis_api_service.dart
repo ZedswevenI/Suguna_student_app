@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:suguna_student_app/core/services/api_service.dart';
 import 'package:suguna_student_app/core/services/auth_api_service.dart';
 
@@ -40,13 +43,22 @@ class FiisApiService extends ApiService {
     }
   }
 
+
   Future<dynamic> downloadQuestionImage(String url) async {
     return await post(
-      '/ims/download',
+      '/assignment/question/image/download',
       body: {
         "url": url,
       },
     );
+  }
+
+  Future<Uint8List> downloadImageBytes(String url) async {
+    final response = await Dio().get<List<int>>(
+      url,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return Uint8List.fromList(response.data!);
   }
 
   Future<dynamic> submitParentFeedback(var map) async {

@@ -16,23 +16,6 @@ class QuestionOptionsWidget extends GetView<BookmarkedQuestionsController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          /// Question label
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              'Question ${question.number}',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-
           const SizedBox(height: 12),
 
           /// Render LaTeX if available
@@ -83,6 +66,7 @@ class QuestionOptionsWidget extends GetView<BookmarkedQuestionsController> {
         TeXViewDocument(question.questionHtml ?? "", style: TeXViewStyle.fromCSS(
           'font-size:14px; margin-bottom:16px;',),),
         ...question.options.asMap().entries.map((entry) {
+          print("fdfdfdf ${entry.value}");
           final index = entry.key;
           final option = entry.value;
           final label = String.fromCharCode(65 + index); // A, B, C, D
@@ -93,7 +77,7 @@ class QuestionOptionsWidget extends GetView<BookmarkedQuestionsController> {
             child: TeXViewDocument(
               '''
       <div style="display:flex; align-items:flex-start; gap:12px;">
-        
+
         <!-- LABEL CIRCLE -->
         <div style="
           width:24px;
@@ -104,8 +88,8 @@ class QuestionOptionsWidget extends GetView<BookmarkedQuestionsController> {
           justify-content:center;
           font-size:10px;
           font-weight:700;
-          color:${isSelected ? '#ffffff' : '#374151'};
-          background-color:${isSelected ? '#2563eb' : '#d1d5db'};
+          color:${'#374151'};
+          background-color:${'#d1d5db'};
           flex-shrink:0;
         ">
           $label
@@ -115,7 +99,7 @@ class QuestionOptionsWidget extends GetView<BookmarkedQuestionsController> {
         <div style="
           flex:1;
           font-size:14px;
-          font-weight:${isSelected ? '600' : '500'};
+          font-weight:${'500'};
         ">
           $option
         </div>
