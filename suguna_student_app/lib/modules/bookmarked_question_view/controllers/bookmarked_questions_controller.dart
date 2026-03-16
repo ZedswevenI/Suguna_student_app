@@ -19,6 +19,20 @@ class SubTopic {
   SubTopic({required this.title, required this.questions});
 }
 
+enum QuestionType {
+  mcqSingle,
+  mcqMultiple,
+  matchTheFollowing,
+  numerical,
+  subjective,
+  trueFalse,
+  singleDropdown,
+  multiDropdown,
+  textType,
+}
+
+
+
 class QuestionOption {
   final String id;
   final String text;
@@ -28,18 +42,53 @@ class QuestionOption {
     required this.text,
   });
 }
-
 class Question {
-  final String id;
+  final int number;
+  final double positiveMarks;
+  final double negativeMarks;
   final String text;
-  final String bookmarkId;
-  final List<QuestionOption>? options;
+  final String questionId;
+  final QuestionType type;
+  final List<String> options;
+  final double? minRange;
+  final double? maxRange;
+  final String? questionHtml;
+
+  // ✅ Correct Answer Storage
+  final String? correctAnswer;
+  final List<String>? correctAnswers;
+  final Map<String, String>? correctMatchAnswers;
+  final double? correctNumericalAnswer;
+
+  // ✅ User Answers
+  String? selectedAnswer;
+  List<String>? selectedAnswers;
+  Map<String, String>? matchAnswers;
+  double? numericalAnswer;
+  String? textAnswer,bookmarkId;
+
 
   Question({
-    required this.id,
+    required this.number,
     required this.text,
-    required this.bookmarkId,
-    this.options,
+    required this.type,
+    required this.questionId,
+    this.options = const [],
+    this.minRange,
+    this.maxRange,
+    this.questionHtml,
+    this.bookmarkId,
+    this.correctAnswer,
+    this.correctAnswers,
+    this.correctMatchAnswers,
+    this.correctNumericalAnswer,
+    this.positiveMarks = 3,
+    this.negativeMarks = 1,
+    this.selectedAnswer,
+    this.selectedAnswers,
+    this.matchAnswers,
+    this.numericalAnswer,
+    this.textAnswer,
   });
 }
 class BookmarkedQuestionsController extends GetxController {
@@ -47,7 +96,7 @@ class BookmarkedQuestionsController extends GetxController {
   var expandedSubTopic = (-1).obs;
   var isLoading = false.obs;
   late Question question;
-  late List<QuestionOption> options;
+  late List<String> options;
 
   var profileService = ServiceLocator.get<ProfileApiService>();
 
@@ -70,9 +119,9 @@ class BookmarkedQuestionsController extends GetxController {
     expandedSubTopic.value == index ? -1 : index;
   }
 
-  void removeBookmark(String bookmarkId) async {
+  void removeBookmark(String? bookmarkId) async {
     try {
-      await profileService.removeBookmark(bookmarkId);
+      await profileService.removeBookmark(bookmarkId!);
       for (var topic in topics) {
         for (var sub in topic.subTopics) {
           sub.questions.removeWhere((q) => q.bookmarkId == bookmarkId);
@@ -82,6 +131,18 @@ class BookmarkedQuestionsController extends GetxController {
     } catch (e) {
       AppSnackbar.show(e.toString(),type: SnackType.error);
     }
+  }
+
+  static List<String> _parseOptions(List<dynamic> optionsJson) {
+    return optionsJson
+        .map((opt) {
+      final optMap = opt as Map<String, dynamic>;
+      return optMap['textHtml'] as String? ??
+          optMap['text'] as String? ??
+          '';
+    })
+        .where((text) => text.isNotEmpty)
+        .toList();
   }
 
   void loadQuestions() async {
@@ -96,21 +157,35 @@ class BookmarkedQuestionsController extends GetxController {
         Map<String, Map<String, List<Question>>> grouped = {};
 
         for (var item in data) {
-          final questionData = item['questionId'];
+          final qJson = item['questionId'];
           final subjectId = item['subjectId'] ?? 'General';
-          final testId = questionData['testId'] ?? 'Test';
-
+          final testId = item['testId'] ?? 'Test';
+          final questionTypeFromApi =
+              qJson['questionType'] as String? ?? 'mcq_single';
+          final parsedType = _parseQuestionType(questionTypeFromApi);
           final question = Question(
-            id: questionData['_id'],
-            bookmarkId: item['bookmarkId'],
-            text: questionData['questionHtml'] ?? '',
-            options: (questionData['questionOptions'] as List?)
-                ?.map((opt) => QuestionOption(
-              id: opt['key'],
-              text: opt['textHtml'] ?? '',
-            ))
-                .toList(),
+            questionId: qJson['questionId'] as String? ?? '',
+            number: 1,
+            text: qJson['questionHtml'] as String? ?? '',
+            questionHtml: qJson['questionHtml'] as String?,
+            type: parsedType,
+            options: _parseOptions(
+              qJson['questionOptions'] as List<dynamic>? ?? [],
+            ),
           );
+
+
+          // final question = Question(
+          //   id: questionData['_id'],
+          //   bookmarkId: item['bookmarkId'],
+          //   text: questionData['questionHtml'] ?? '',
+          //   options: (questionData['questionOptions'] as List?)
+          //       ?.map((opt) => QuestionOption(
+          //     id: opt['key'] ?? '',
+          //     text: opt['textHtml'] ?? '',
+          //   ))
+          //       .toList(),
+          // );
 
           grouped.putIfAbsent(subjectId, () => {});
           grouped[subjectId]!.putIfAbsent(testId, () => []);
@@ -129,10 +204,59 @@ class BookmarkedQuestionsController extends GetxController {
           );
         }).toList();
       }
-    } catch (e) {
-      Get.snackbar(AppStrings.error, e.toString());
+    } catch (e,s) {
+      AppSnackbar.show(e.toString(),type: SnackType.error);
+
     } finally {
       isLoading.value = false;
     }
   }
+
+  static QuestionType _parseQuestionType(String apiType) {
+    switch (apiType.toLowerCase()) {
+      case 'mcq_single':
+        return QuestionType.mcqSingle;
+      case 'mcq_multiple':
+        return QuestionType.mcqMultiple;
+      case 'match_the_following':
+      case 'maq':
+      case 'matrix':
+        return QuestionType.matchTheFollowing;
+      case 'integer':
+      case 'numerical':
+        return QuestionType.numerical;
+      case 'short_answer':
+        return QuestionType.textType;
+      case 'subjective':
+        return QuestionType.subjective;
+      case 'true_false':
+      case 'boolean':
+        return QuestionType.trueFalse;
+      case 'single_dropdown':
+      case 'dropdown':
+        return QuestionType.singleDropdown;
+      case 'multi_dropdown':
+        return QuestionType.multiDropdown;
+      default:
+        return QuestionType.mcqSingle; // Default fallback
+    }
+  }
+
+  bool isLatex(String text) {
+    final latexPatterns = [
+      r'\$.*?\$', // $...$
+      r'\\\(', // \(
+      r'\\\)', // \)
+      r'\\frac', // \frac
+      r'\\sqrt', // \sqrt
+      r'\\alpha|\\beta|\\gamma|\\delta|\\Delta',
+      r'\^', // superscript
+      r'_', // subscript
+      r'\\begin\{.*?\}', // environments
+      r'\\end\{.*?\}',
+    ];
+
+    return latexPatterns.any((pattern) => RegExp(pattern).hasMatch(text));
+  }
+
 }

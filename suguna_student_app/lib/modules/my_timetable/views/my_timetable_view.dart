@@ -140,7 +140,7 @@ class MyTimetableView extends GetView<MyTimetableController> {
                        venue: entry['venue'] ?? '',
                        description: entry['description'] ?? '',
                        timing: entry['timing'] ?? '',
-                       faculty: entry['faculty'] ?? '',
+                       faculty: entry['staffCode'] ?? '',
                        isTablet: true,
                      ),
                    )

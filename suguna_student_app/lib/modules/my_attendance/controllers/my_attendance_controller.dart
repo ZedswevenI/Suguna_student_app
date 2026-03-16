@@ -34,7 +34,7 @@ class MyAttendanceController extends GetxController {
     try {
       isLoading.value = true;
 
-      final formattedDate = DateTime(
+      final formattedDate = DateTime.utc(
         date.year,
         date.month,
         date.day,
@@ -52,11 +52,12 @@ class MyAttendanceController extends GetxController {
         final List attendance = data['attendance'];
         attendanceList.value = attendance.map((item) {
           return {
-            'faculty': item['facultyId']?['staffName'] ?? '',
+            'faculty': item['faculty']?['staffCode'] ?? '',
             'period': item['periodNo']?.toString() ?? '',
             'topic': item['topicTaught'] ?? '',
             'status': item['status'] ?? '',
-            'remarks': item['remarks'] ?? '',
+            'remarks': item['feedback'] ?? '',
+            'time': "${item['time']['startLabel'] ?? ''} - ${item['time']['endLabel'] ?? ''}",
           };
         }).toList();
       } else {

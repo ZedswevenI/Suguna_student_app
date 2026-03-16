@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_tex/flutter_tex.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:no_screenshot/no_screenshot.dart';
@@ -10,6 +11,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   // Initialize services
+  await TeXRenderingServer.start();
   await GetStorage.init();
   final noScreenshot = NoScreenshot.instance;
   await noScreenshot.screenshotOff();
@@ -28,7 +30,7 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
+      darkTheme: AppTheme.lightTheme,
       themeMode: ThemeMode.system,
       routerDelegate: RouteConfig.router.routerDelegate,
       routeInformationParser: RouteConfig.router.routeInformationParser,

@@ -9,7 +9,7 @@ import '../../../core/services/app_snackbar.dart';
 import '../../../core/services/auth_api_service.dart';
 
 class LoginController extends GetxController {
-  final usernameController = TextEditingController(text: kDebugMode ? '1154642680002' : '');
+  final usernameController = TextEditingController(text: kDebugMode ? '90202590004' : '');
   // 1154642680002
   final passwordController = TextEditingController();
   final formKey = GlobalKey<FormState>();
@@ -69,10 +69,7 @@ class LoginController extends GetxController {
         }
       }
     } catch (e) {
-      Get.snackbar(
-        AppStrings.error,
-        '${AppStrings.loginFailed}: ${e.toString()}',
-      );
+      AppSnackbar.show(e.toString(),type: SnackType.error);
       return false;
     } finally {
       isLoading.value = false;

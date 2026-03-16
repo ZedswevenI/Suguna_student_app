@@ -16,6 +16,11 @@ class AttendanceApiService extends ApiService {
           "studentNo": authApiService.admissionNo,
           "date": date
         },
+          // {
+          //   "tenantId": "2b94c137-3397-426a-b563-58f378a06142",
+          //   "studentNo": "9063642600002",
+          //   "date": 1773273600000
+          // }
       );
       return response;
     } catch (e) {

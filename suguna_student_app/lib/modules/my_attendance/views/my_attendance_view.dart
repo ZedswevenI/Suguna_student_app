@@ -14,6 +14,11 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // controller.loadAttendance(date)
+      controller.loadAttendance(controller.selectedDate.value);
+      controller.loadSummary(controller.selectedDate.value);
+    });
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const AppAppBar(title: AppStrings.myAttendance),
@@ -272,7 +277,7 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
                 child: _buildInfoRow(
                   icon: Icons.person_outline,
                   label: AppStrings.faculty,
-                  value: record['faculty'] ?? '',
+                  value: record['faculty'] ?? '-',
                   isTablet: isTablet,
                   isBold: true,
                 ),
@@ -287,14 +292,32 @@ class MyAttendanceView extends GetView<MyAttendanceController> {
           _buildInfoRow(
             icon: Icons.menu_book_outlined,
             label: "Topic",
-            value: record['topic'] ?? '',
+            value: record['topic'] ?? '-',
             isTablet: isTablet,
           ),
           const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildInfoRow(
+                icon: Icons.calendar_today_outlined,
+                label: "Period",
+                value: "Period ${record['period'] ?? '-'}",
+                isTablet: isTablet,
+              ),
+              _buildInfoRow(
+                icon: Icons.timer,
+                label: "Time",
+                value: "${record['time'] ?? '-'}",
+                isTablet: isTablet,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           _buildInfoRow(
-            icon: Icons.calendar_today_outlined,
-            label: "Period",
-            value: "Period ${record['period'] ?? ''}",
+            icon: Icons.menu_book_outlined,
+            label: "Remarks",
+            value: record['remarks'] ?? '-',
             isTablet: isTablet,
           ),
         ],
