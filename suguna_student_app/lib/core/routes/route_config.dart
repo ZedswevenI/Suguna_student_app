@@ -31,6 +31,7 @@ import 'package:suguna_student_app/modules/my_timetable/views/my_timetable_view.
 import 'package:suguna_student_app/modules/package_completion_report/bindings/package_completion_report_binding.dart';
 import 'package:suguna_student_app/modules/package_completion_report/views/package_completion_report_view.dart';
 import 'package:suguna_student_app/modules/ptm/bindings/ptm_binding.dart';
+import 'package:suguna_student_app/modules/ptm/views/ptm_details_view.dart';
 import 'package:suguna_student_app/modules/ptm/views/ptm_view.dart';
 import 'package:suguna_student_app/modules/student_activity/bindings/student_activity_bindings.dart';
 import 'package:suguna_student_app/modules/student_activity/views/student_activity_view.dart';
@@ -102,6 +103,12 @@ class RouteConfig {
         builder: (context, state) {
           PtmBinding().dependencies();
           return const PtmView();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.ptmDetails,
+        builder: (context, state) {
+          return const PtmDetailsView();
         },
       ),
       GoRoute(

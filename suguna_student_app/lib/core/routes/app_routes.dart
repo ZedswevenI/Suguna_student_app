@@ -28,5 +28,6 @@ class AppRoutes {
   static const String chats = '/chat_list';
   static const String chatView = '/chat_view';
   static const String toPtm = '/ptm_list';
+  static const String ptmDetails = '/ptm_details';
 
 }

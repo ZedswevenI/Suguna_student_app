@@ -11,7 +11,7 @@ class QuestionOptionsWidget extends GetView<BookmarkedQuestionsController> {
     final question = controller.question;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 24, 32, 24),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

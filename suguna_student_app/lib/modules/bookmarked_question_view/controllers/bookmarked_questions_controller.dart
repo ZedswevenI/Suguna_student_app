@@ -241,10 +241,9 @@ class BookmarkedQuestionsController extends GetxController {
           final processedOptions = rawOptions
               .map((opt) => fixLatexDelimiters(opt))
               .toList();
-
           final question = Question(
             questionId: qJson['questionId'] as String? ?? '',
-            number: 1,
+            number: data.indexOf(item),
             text: questionHtml,
             questionHtml: questionHtml,
             type: parsedType,
@@ -371,33 +370,19 @@ class BookmarkedQuestionsController extends GetxController {
     for (final url in urls) {
       try {
         final signedResponse = await fiisService.downloadQuestionImage(url);
-        print("DEBUG signedResponse keys: ${signedResponse.keys.toList()}");
-        print("DEBUG signedResponse: $signedResponse");
 
-        if (signedResponse['status'] != true) {
-          print("DEBUG: status is not true, skipping");
-          continue;
-        }
+        if (signedResponse['status'] != true) continue;
 
         final signedUrl = signedResponse['url'];
-        print("DEBUG signedUrl: $signedUrl");
-
-        if (signedUrl == null) {
-          print("DEBUG: signedUrl is null, skipping");
-          continue;
-        }
+        if (signedUrl == null) continue;
 
         final bytes = await fiisService.downloadImageBytes(signedUrl);
-        print("DEBUG: downloaded ${bytes.length} bytes");
-
         final base64Str = base64Encode(bytes);
-        print("DEBUG: base64 length: ${base64Str.length}");
 
-        final extension = url.split('.').last.split('?').first;
-        final mimeType = extension.contains('png') ? 'image/png' : 'image/jpeg';
+        final ext = url.split('.').last.split('?').first;
+        final mimeType = ext.contains('png') ? 'image/png' : 'image/jpeg';
 
         html = html.replaceAll(url, 'data:$mimeType;base64,$base64Str');
-        print("DEBUG: replaced URL with base64 data URI");
       } catch (e) {
         print("Image convert failed: $e");
       }

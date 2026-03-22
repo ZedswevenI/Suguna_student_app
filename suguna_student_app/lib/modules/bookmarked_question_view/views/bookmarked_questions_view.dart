@@ -181,7 +181,7 @@ class BookmarkedQuestionsView
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                question.text,
+                "Question ${question.number + 1}",
                 style: const TextStyle(fontSize: 14),
               ),
             ),

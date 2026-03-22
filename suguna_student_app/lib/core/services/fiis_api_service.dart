@@ -34,7 +34,7 @@ class FiisApiService extends ApiService {
 
   Future<Map<String, dynamic>> listPtm() async {
     try {
-      final response = await post('/ims/ptm/list?list=full&studentId=${authApiService.getUserData()?['studentId']}&admissionNo=${authApiService.admissionNo}',body : {
+      final response = await post('/ims/ptm/liststudents?list=full&studentId=${authApiService.getUserData()?['studentId']}&admissionNo=${authApiService.admissionNo}',body : {
         'tenantId' : authApiService.tenantId
       });
       return response;
@@ -61,8 +61,24 @@ class FiisApiService extends ApiService {
     return Uint8List.fromList(response.data!);
   }
 
-  Future<dynamic> submitParentFeedback(var map) async {
+  Future<dynamic> submitPrePtmFeedback(Map<String, dynamic> body) async {
+    return await post(
+      '/ims/ptm/preptm/submit',
+      body: {
+        ...body,
+        'tenantId': authApiService.tenantId,
+      },
+    );
+  }
 
+  Future<dynamic> submitPostPtmFeedback(Map<String, dynamic> body) async {
+    return await post(
+      '/ims/ptm/postptm/submit',
+      body: {
+        ...body,
+        'tenantId': authApiService.tenantId,
+      },
+    );
   }
 }
 
