@@ -79,8 +79,10 @@ class MyTimetableController extends GetxController {
           'batchCode': data['batchCode'] ?? '',
           'venue': period['venue'] ?? 'N/A',
           'description': period['subjectName'] ?? '',
-          'timing': "${(period['time']?['startLabel'] ?? 'N/A')}  - ${ (period['time']?['endLabel'] ?? 'N/A')}", // If API gives timing fields
+          'timing': "${(period['time']?['startLabel'] ?? 'N/A')}  - ${ (period['time']?['endLabel'] ?? 'N/A')}",
           'faculty': period['facultyName'] ?? 'N/A',
+          'meetingMode': period['mode'] ?? '',
+          'zoomUrl': period['zoomUrl'] ?? '',
         };
       }).toList();
       update();

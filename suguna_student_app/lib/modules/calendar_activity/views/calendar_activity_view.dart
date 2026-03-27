@@ -220,10 +220,23 @@ class CalendarActivityView extends GetView<CalendarActivityController> {
       case 'COMPLETED':
         bgColor = Colors.green.withOpacity(0.1);
         textColor = Colors.green[700]!;
+        text = "Completed";
+
         break;
       case 'PLANNED':
         bgColor = Colors.blue.withOpacity(0.1);
         textColor = Colors.blue[700]!;
+        text = "Planned";
+        break;
+      case 'CANCELLED':
+        bgColor = Colors.red.withOpacity(0.1);
+        textColor = Colors.red[700]!;
+        text = "Cancelled";
+        break;
+      case 'IN_PROGRESS':
+        bgColor = Colors.blue.withOpacity(0.1);
+        textColor = Colors.blue[700]!;
+        text = "In Progress";
         break;
       default:
         bgColor = Colors.grey.withOpacity(0.1);
@@ -259,6 +272,14 @@ class CalendarActivityView extends GetView<CalendarActivityController> {
       case 'PLANNED':
         icon = Icons.event;
         color = Colors.blue;
+        break;
+      case 'IN_PROGRESS':
+        icon = Icons.event;
+        color = Colors.blue;
+        break;
+      case 'CANCELLED':
+        icon = Icons.cancel_outlined;
+        color = Colors.red;
         break;
       default:
         icon = Icons.event_note;

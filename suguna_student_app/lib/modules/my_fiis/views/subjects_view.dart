@@ -14,6 +14,7 @@ import '../controllers/my_fiis_controller.dart';
 class SubjectMaterialsView extends GetView<MyFiisController> {
   const SubjectMaterialsView({super.key});
 
+
   static const List<_SpineStyle> _spines = [
     _SpineStyle(Color(0xFF2C3E50), Color(0xFFD4AF37), 76), // Navy + Gold
     _SpineStyle(Color(0xFF7B241C), Color(0xFFF5CBA7), 68), // Burgundy + Cream
@@ -44,72 +45,66 @@ class SubjectMaterialsView extends GetView<MyFiisController> {
     );
   }
 
+  static const double _bookSpacing = 8.0;
+  static const double _shelfPadding = 12.0;
+  static const double _shelfMargin = 12.0;
+  static const int _booksPerRow = 3;
+
   Widget _buildBookshelf(BuildContext context) {
     final subjects = controller.subjects;
-    final int shelvesCount = (subjects.length / 4).ceil();
 
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          // Header
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final booksPerRow = _booksPerRow;
+        final shelvesCount = (subjects.length / booksPerRow).ceil();
+
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              // Header
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.local_library_outlined,
-                        color: Colors.amber[200], size: 26),
-                    const SizedBox(width: 10),
                     Text(
-                      "Study Library",
+                      "Pull out a book to start studying",
                       style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.amber[100],
-                        letterSpacing: 1,
+                        fontSize: 13,
+                        color: Colors.brown[300],
+                        fontStyle: FontStyle.italic,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  "Pull out a book to start studying",
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.brown[300],
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ],
-            ),
+              ),
+
+              // Shelves
+              for (int shelf = 0; shelf < shelvesCount; shelf++)
+                _buildShelfSection(shelf, subjects, booksPerRow),
+
+              const SizedBox(height: 20),
+            ],
           ),
-
-          // Shelves
-          for (int shelf = 0; shelf < shelvesCount; shelf++)
-            _buildShelfSection(shelf, subjects),
-
-          const SizedBox(height: 20),
-        ],
-      ),
+        );
+      },
     );
   }
 
   Widget _buildShelfSection(
-      int shelfIndex, List<Map<String, dynamic>> subjects) {
-    final start = shelfIndex * 4;
-    final end = (start + 4).clamp(0, subjects.length);
+      int shelfIndex, List<Map<String, dynamic>> subjects, int booksPerRow) {
+    final start = shelfIndex * booksPerRow;
+    final end = (start + booksPerRow).clamp(0, subjects.length);
     final shelfSubjects = subjects.sublist(start, end);
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12),
+      margin: const EdgeInsets.symmetric(horizontal: _shelfMargin),
       child: Column(
         children: [
           // Wall panel behind shelf
           Container(
-            padding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
+            padding: EdgeInsets.fromLTRB(_shelfPadding, 16, _shelfPadding, 0),
             decoration: BoxDecoration(
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(8)),
@@ -120,18 +115,12 @@ class SubjectMaterialsView extends GetView<MyFiisController> {
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 for (int i = 0; i < shelfSubjects.length; i++) ...[
-                  Expanded(
-                    child:
-                        _buildBookSpine(shelfSubjects[i], start + i, i == 1),
-                  ),
-                  if (i < shelfSubjects.length - 1) const SizedBox(width: 6),
-                ],
-                // Fill remaining space
-                for (int i = shelfSubjects.length; i < 4; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  const Expanded(child: SizedBox()),
+                  _buildBookSpine(shelfSubjects[i], start + i),
+                  if (i < shelfSubjects.length - 1)
+                    const SizedBox(width: _bookSpacing),
                 ],
               ],
             ),
@@ -183,21 +172,19 @@ class SubjectMaterialsView extends GetView<MyFiisController> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
         ],
       ),
     );
   }
 
   Widget _buildBookSpine(
-      Map<String, dynamic> subject, int index, bool isPulledOut) {
+      Map<String, dynamic> subject, int index) {
     final style = _spines[index % _spines.length];
     final name = subject['subjectName'] ?? '';
     final count = subject['materialCount'] ?? 0;
 
-    // Varying heights
-    final heights = [170.0, 160.0, 180.0, 155.0, 175.0, 165.0];
-    final height = heights[index % heights.length];
+    const double height = 200.0;
 
     return GestureDetector(
       onTap: () {
@@ -205,15 +192,16 @@ class SubjectMaterialsView extends GetView<MyFiisController> {
         navigatorKey.currentContext?.push(AppRoutes.myFiis);
       },
       child: Container(
+
         // "Pull out" effect — one book extends above the rest
-        margin: EdgeInsets.only(top: isPulledOut ? 0 : 14),
+        margin: const EdgeInsets.only(top: 0),
         child: Stack(
           alignment: Alignment.bottomCenter,
           children: [
             // Book body
             Container(
-              width: style.width,
-              height: height + (isPulledOut ? 14 : 0),
+              width: 80,
+              height: height,
               decoration: BoxDecoration(
                 color: style.color,
                 borderRadius:
@@ -261,7 +249,6 @@ class SubjectMaterialsView extends GetView<MyFiisController> {
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
                     color: style.accent.withValues(alpha: 0.5),
                   ),
-
                   // Title area (vertical text)
                   Expanded(
                     child: RotatedBox(
@@ -327,27 +314,6 @@ class SubjectMaterialsView extends GetView<MyFiisController> {
               ),
             ),
 
-            // "Pulled out" glow hint
-            if (isPulledOut)
-              Positioned(
-                top: 0,
-                child: Container(
-                  width: style.width - 10,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        style.accent.withValues(alpha: 0.3),
-                        Colors.transparent,
-                      ],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(4)),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

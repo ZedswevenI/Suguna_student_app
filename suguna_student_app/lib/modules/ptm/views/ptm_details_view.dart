@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/core/services/app_snackbar.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import '../controllers/ptm_controller.dart';
 
@@ -29,20 +30,28 @@ class PtmDetailsView extends GetView<PtmController> {
                 const SizedBox(height: 16),
               ],
               _buildFeedbackSection(
+                context: context,
+                ptmId: ptm['ptmId'] ?? '',
                 title: "Pre-PTM Feedback",
                 questions: _parseQuestions(ptm['prePtmQuestions']),
                 remarks: ptm['prePtmRemarks'],
                 submittedAt: ptm['prePtmSubmittedAt'],
                 color: Colors.blue,
+                isPrePtm: true,
+                isCompleted: (ptm['status'] ?? '') == 'COMPLETED',
               ),
               const SizedBox(height: 16),
               if (controller.isPostPtmEnabled(ptm))
                 _buildFeedbackSection(
+                  context: context,
+                  ptmId: ptm['ptmId'] ?? '',
                   title: "Post-PTM Feedback",
                   questions: _parseQuestions(ptm['postPtmQuestions']),
                   remarks: ptm['postPtmRemarks'],
                   submittedAt: ptm['postPtmSubmittedAt'],
                   color: Colors.teal,
+                  isPrePtm: false,
+                  isCompleted: (ptm['status'] ?? '') == 'COMPLETED',
                 ),
             ],
           ),
@@ -191,15 +200,22 @@ class PtmDetailsView extends GetView<PtmController> {
 
   /// Feedback section — shows submitted answers or "Not submitted" state
   Widget _buildFeedbackSection({
+    required BuildContext context,
+    required String ptmId,
     required String title,
     required List<Map<String, dynamic>> questions,
     required dynamic remarks,
     required dynamic submittedAt,
     required Color color,
+    required bool isPrePtm,
+    required bool isCompleted,
   }) {
     if (questions.isEmpty) return const SizedBox.shrink();
 
     final isSubmitted = submittedAt != null;
+    // Pre-PTM not allowed after COMPLETED; Post-PTM allowed only when COMPLETED
+    final canSubmit = !isSubmitted &&
+        (isPrePtm ? !isCompleted : isCompleted);
 
     return Container(
       width: double.infinity,
@@ -339,9 +355,344 @@ class PtmDetailsView extends GetView<PtmController> {
                 fontStyle: FontStyle.italic,
               ),
             ),
+            if (canSubmit) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 40,
+                child: ElevatedButton.icon(
+                  onPressed: () => _showFeedbackSheet(
+                    context,
+                    ptmId: ptmId,
+                    title: title,
+                    questions: questions,
+                    isPrePtm: isPrePtm,
+                  ),
+                  icon: const Icon(Icons.edit_note, size: 18),
+                  label: Text("Submit $title"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: color,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ],
       ),
+    );
+  }
+
+  void _showFeedbackSheet(
+    BuildContext context, {
+    required String ptmId,
+    required String title,
+    required List<Map<String, dynamic>> questions,
+    required bool isPrePtm,
+  }) {
+    controller.initAnswers(questions);
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.75,
+          minChildSize: 0.5,
+          maxChildSize: 0.92,
+          builder: (_, scrollController) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                    child: Row(
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: Obx(() {
+                      final _ = controller.currentAnswers.length;
+                      final totalItems = questions.length + 1;
+                      return ListView.separated(
+                        controller: scrollController,
+                        padding: const EdgeInsets.all(20),
+                        itemCount: totalItems,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: 20),
+                        itemBuilder: (_, index) {
+                          if (index < questions.length) {
+                            return _buildQuestionWidget(questions[index]);
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "Additional Remarks (Optional)",
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              TextField(
+                                maxLines: 3,
+                                onChanged: (val) =>
+                                    controller.remarksController.value = val,
+                                decoration: InputDecoration(
+                                  hintText: "Any additional remarks...",
+                                  hintStyle:
+                                      TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 12),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                    }),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                        20, 8, 20, MediaQuery.of(ctx).padding.bottom + 16),
+                    child: Obx(() => SizedBox(
+                          width: double.infinity,
+                          height: 48,
+                          child: ElevatedButton(
+                            onPressed: controller.isSubmitting.value
+                                ? null
+                                : () async {
+                                    bool success;
+                                    if (isPrePtm) {
+                                      success = await controller
+                                          .submitPrePtmFeedback(
+                                              ptmId, questions);
+                                    } else {
+                                      success = await controller
+                                          .submitPostPtmFeedback(
+                                              ptmId, questions);
+                                    }
+                                    if (success) {
+                                      if (ctx.mounted) Navigator.pop(ctx);
+                                      controller.loadPtm();
+                                      AppSnackbar.show(isPrePtm
+                                          ? "Pre-PTM feedback submitted"
+                                          : "Post-PTM feedback submitted");
+                                    }
+                                  },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  isPrePtm ? Colors.orange : Colors.teal,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: controller.isSubmitting.value
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text(
+                                    "Submit",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                          ),
+                        )),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildQuestionWidget(Map<String, dynamic> question) {
+    final fieldId = question['fieldId'] as String;
+    final fieldType = question['fieldType'] as String;
+    final fieldText = question['fieldText'] as String? ?? '';
+    final fieldOptions = List<String>.from(question['fieldOptions'] ?? []);
+    final isRequired = fieldType == 'radio' || fieldType == 'checkbox';
+
+    return Obx(() {
+      final hasError = controller.fieldErrors[fieldId] == true;
+
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: hasError ? Colors.red.shade300 : Colors.grey.shade200,
+            width: hasError ? 1.5 : 1,
+          ),
+          color: hasError ? Colors.red.withValues(alpha: 0.03) : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    fieldText,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (isRequired)
+                  const Text(
+                    " *",
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+              ],
+            ),
+            if (hasError) ...[
+              const SizedBox(height: 4),
+              Text(
+                "This field is required",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.red.shade400,
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            if (fieldType == 'radio')
+              _buildRadioOptions(fieldId, fieldOptions),
+            if (fieldType == 'checkbox')
+              _buildCheckboxOptions(fieldId, fieldOptions),
+            if (fieldType == 'text')
+              _buildTextField(fieldId),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildRadioOptions(String fieldId, List<String> options) {
+    return Obx(() {
+      final selected = controller.currentAnswers[fieldId]?.toString() ?? '';
+      return RadioGroup<String>(
+        groupValue: selected,
+        onChanged: (val) {
+          if (val != null) controller.setRadioAnswer(fieldId, val);
+        },
+        child: Column(
+          children: options.map((option) {
+            return RadioListTile<String>(
+              value: option,
+              title: Text(option, style: const TextStyle(fontSize: 13)),
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              visualDensity: VisualDensity.compact,
+            );
+          }).toList(),
+        ),
+      );
+    });
+  }
+
+  Widget _buildCheckboxOptions(String fieldId, List<String> options) {
+    return Obx(() {
+      final selected =
+          List<String>.from(controller.currentAnswers[fieldId] ?? []);
+      return Column(
+        children: options.map((option) {
+          return CheckboxListTile(
+            value: selected.contains(option),
+            onChanged: (_) =>
+                controller.toggleCheckboxOption(fieldId, option),
+            title: Text(option, style: const TextStyle(fontSize: 13)),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            visualDensity: VisualDensity.compact,
+            controlAffinity: ListTileControlAffinity.leading,
+          );
+        }).toList(),
+      );
+    });
+  }
+
+  Widget _buildTextField(String fieldId) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            "(Optional)",
+            style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+          ),
+        ),
+        TextField(
+          maxLines: 3,
+          onChanged: (val) => controller.setTextAnswer(fieldId, val),
+          decoration: InputDecoration(
+            hintText: "Type your answer...",
+            hintStyle: TextStyle(color: Colors.grey[400]),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          ),
+        ),
+      ],
     );
   }
 

@@ -221,12 +221,11 @@ class BookmarkedQuestionsController extends GetxController {
       if (response['status'] == true) {
         final List data = response['data'];
 
-        Map<String, Map<String, List<Question>>> grouped = {};
+        Map<String, List<Question>> grouped = {};
 
         for (var item in data) {
           final qJson = item['questionId'];
-          final subjectId = item['subjectId'] ?? 'General';
-          final testId = item['testId'] ?? 'Test';
+          final subjectName = item['subjectId']?['subjectName'] ?? 'Unknown';
           final questionTypeFromApi =
               qJson['questionType'] as String? ?? 'mcq_single';
           final parsedType = _parseQuestionType(questionTypeFromApi);
@@ -248,22 +247,22 @@ class BookmarkedQuestionsController extends GetxController {
             questionHtml: questionHtml,
             type: parsedType,
             options: processedOptions,
+            bookmarkId: item['_id'],
           );
 
-          grouped.putIfAbsent(subjectId, () => {});
-          grouped[subjectId]!.putIfAbsent(testId, () => []);
-          grouped[subjectId]![testId]!.add(question);
+          grouped.putIfAbsent(subjectName, () => []);
+          grouped[subjectName]!.add(question);
         }
 
-        topics.value = grouped.entries.map((subjectEntry) {
+        topics.value = grouped.entries.map((entry) {
           return Topic(
-            title: subjectEntry.key,
-            subTopics: subjectEntry.value.entries.map((testEntry) {
-              return SubTopic(
-                title: testEntry.key,
-                questions: testEntry.value,
-              );
-            }).toList(),
+            title: entry.key,
+            subTopics: [
+              SubTopic(
+                title: '${entry.value.length} Questions',
+                questions: entry.value,
+              ),
+            ],
           );
         }).toList();
       }

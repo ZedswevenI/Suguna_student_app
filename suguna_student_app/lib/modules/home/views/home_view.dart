@@ -71,13 +71,13 @@ class HomeView extends GetView<HomeController> {
                   //   gradient: _gradTeal(),
                   //   onTap: controller.navigateToActivities,
                   // ),
-                  // _modernCard(
-                  //   title: AppStrings.calendarActivity,
-                  //   subtitle: "Events & schedules",
-                  //   icon: Icons.event,
-                  //   gradient: _gradSky(),
-                  //   onTap: controller.navigateToCalendarActivity,
-                  // ),
+                  _modernCard(
+                    title: AppStrings.calendarActivity,
+                    subtitle: "Events & schedules",
+                    icon: Icons.event,
+                    gradient: _gradSky(),
+                    onTap: controller.navigateToCalendarActivity,
+                  ),
                   _modernCard(
                     title: AppStrings.myCirculars,
                     subtitle: "Latest updates",

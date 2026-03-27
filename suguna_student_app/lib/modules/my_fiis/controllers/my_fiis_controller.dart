@@ -18,10 +18,12 @@ class MyFiisController extends GetxController {
     loadSubjects();
   }
 
+
   /// Load Subjects
   Future<void> loadSubjects() async {
     isLoading.value = true;
     try {
+
       final response = await fisApiService.getFiisSubjects();
 
       subjects.value =

@@ -7,6 +7,7 @@ import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/component/student_header.dart';
 import 'package:suguna_student_app/modules/my_timetable/controllers/my_timetable_controller.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MyTimetableView extends GetView<MyTimetableController> {
   const MyTimetableView({super.key});
@@ -78,6 +79,8 @@ class MyTimetableView extends GetView<MyTimetableController> {
                   description: entry['description'] ?? '',
                   timing: entry['timing'] ?? '',
                   faculty: entry['faculty'] ?? '',
+                  meetingMode: entry['meetingMode'] ?? '',
+                  zoomUrl: entry['zoomUrl'] ?? '',
                   isTablet: false,
                 ),
               )
@@ -93,63 +96,63 @@ class MyTimetableView extends GetView<MyTimetableController> {
 
   // Tablet/iPad Layout - Centered with larger spacing
   Widget _buildTabletLayout(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1200),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Student Information Section
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 32,
-                  horizontal: 48,
-                ),
-                child: _buildStudentInfo(context, isTablet: true),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1200),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Student Information Section
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                vertical: 32,
+                horizontal: 48,
               ),
-              // Date Selection Buttons
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 64,
-                  vertical: 16,
-                ),
-                child: _buildDateButtons(context, isTablet: true),
+              child: _buildStudentInfo(context, isTablet: true),
+            ),
+            // Date Selection Buttons
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 64,
+                vertical: 16,
               ),
-              const SizedBox(height: 32),
-              Obx(() {
-                // if (controller.isLoading.value && controller.timetableData.isEmpty) {
-                //   return SizedBox(
-                //       height: 200,
-                //       child: const Center(child: CircularProgressIndicator()));
-                // }
-               return  controller.timetableData.isEmpty ? Padding(
-                padding: const EdgeInsets.all(48),
-                child: AppText(
-                  AppStrings.noTimetableForDate,
-                  style: AppTextStyle.bodyLarge,
-                  color: Colors.grey,
-                  fontSize: 20,
-                ),
-                ) : Column(
-                 children: [
-                   ...controller.timetableData.map(
-                         (entry) => _buildTimetableEntry(
-                       context,
-                       batchCode: entry['batchCode'] ?? '',
-                       venue: entry['venue'] ?? '',
-                       description: entry['description'] ?? '',
-                       timing: entry['timing'] ?? '',
-                       faculty: entry['staffCode'] ?? '',
-                       isTablet: true,
-                     ),
-                   )
-                 ],
-               );
-              }),
-              const SizedBox(height: 32),
-            ],
-          ),
+              child: _buildDateButtons(context, isTablet: true),
+            ),
+            const SizedBox(height: 32),
+            Obx(() {
+              // if (controller.isLoading.value && controller.timetableData.isEmpty) {
+              //   return SizedBox(
+              //       height: 200,
+              //       child: const Center(child: CircularProgressIndicator()));
+              // }
+             return  controller.timetableData.isEmpty ? Padding(
+              padding: const EdgeInsets.all(48),
+              child: AppText(
+                AppStrings.noTimetableForDate,
+                style: AppTextStyle.bodyLarge,
+                color: Colors.grey,
+                fontSize: 20,
+              ),
+              ) : Column(
+               children: [
+                 ...controller.timetableData.map(
+                       (entry) => _buildTimetableEntry(
+                     context,
+                     batchCode: entry['batchCode'] ?? '',
+                     venue: entry['venue'] ?? '',
+                     description: entry['description'] ?? '',
+                     timing: entry['timing'] ?? '',
+                     faculty: entry['staffCode'] ?? '',
+                     meetingMode: entry['meetingMode'] ?? '',
+                     zoomUrl: entry['zoomUrl'] ?? '',
+                     isTablet: true,
+                   ),
+                 )
+               ],
+             );
+            }),
+            const SizedBox(height: 32),
+          ],
         ),
       ),
     );
@@ -238,8 +241,13 @@ class MyTimetableView extends GetView<MyTimetableController> {
     required String description,
     required String timing,
     required String faculty,
+    required String meetingMode,
+    required String zoomUrl,
     required bool isTablet,
   }) {
+    final isOnline = meetingMode.toUpperCase() == 'ONLINE';
+    final hasZoomUrl = zoomUrl.isNotEmpty;
+
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: isTablet ? 64 : 24,
@@ -252,7 +260,7 @@ class MyTimetableView extends GetView<MyTimetableController> {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -286,6 +294,12 @@ class MyTimetableView extends GetView<MyTimetableController> {
             value: faculty,
             isHighlighted: true,
           ),
+          const SizedBox(height: 12),
+          _buildModeRow(context, meetingMode, isTablet),
+          if (isOnline && hasZoomUrl) ...[
+            const SizedBox(height: 12),
+            _buildZoomRow(context, zoomUrl, isTablet),
+          ],
         ],
       ),
     );
@@ -317,6 +331,105 @@ class MyTimetableView extends GetView<MyTimetableController> {
             style: AppTextStyle.bodyMedium,
             color: isHighlighted ? AppColors.error : Colors.black87,
             fontWeight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildModeRow(BuildContext context, String mode, bool isTablet) {
+    final isOnline = mode.toUpperCase() == 'ONLINE';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: isTablet ? 140 : 100,
+          child: Text(
+            "Mode",
+            style: TextStyle(
+              fontSize: isTablet ? 16 : 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.grey[700],
+            ),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: isOnline
+                ? Colors.green.withValues(alpha: 0.1)
+                : Colors.blue.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isOnline ? Colors.green : Colors.blue,
+              width: 0.5,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isOnline ? Icons.videocam_outlined : Icons.location_on_outlined,
+                size: 14,
+                color: isOnline ? Colors.green : Colors.blue,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                mode.toUpperCase(),
+                style: TextStyle(
+                  fontSize: isTablet ? 14 : 12,
+                  fontWeight: FontWeight.w600,
+                  color: isOnline ? Colors.green : Colors.blue,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildZoomRow(BuildContext context, String zoomUrl, bool isTablet) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: isTablet ? 140 : 100,
+          child: Text(
+            "Zoom Link",
+            style: TextStyle(
+              fontSize: isTablet ? 16 : 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.grey[700],
+            ),
+          ),
+        ),
+        Expanded(
+          child: GestureDetector(
+            onTap: () async {
+              final uri = Uri.parse(zoomUrl);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
+            child: Row(
+              children: [
+                const Icon(Icons.videocam, size: 16, color: Colors.blue),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    "Join Meeting",
+                    style: TextStyle(
+                      fontSize: isTablet ? 16 : 14,
+                      color: Colors.blue,
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                      decorationColor: Colors.blue,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
