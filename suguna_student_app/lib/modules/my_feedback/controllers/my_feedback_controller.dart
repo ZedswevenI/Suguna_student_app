@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:suguna_student_app/main.dart';
 import 'package:suguna_student_app/core/services/api_service.dart';
 import 'package:suguna_student_app/core/services/app_snackbar.dart';
 import 'package:suguna_student_app/core/services/auth_api_service.dart';
 import 'package:suguna_student_app/core/services/feedback_api_service.dart';
 import 'package:suguna_student_app/core/services/profile_api_service.dart';
 import 'package:suguna_student_app/core/services/service_locator.dart';
+import 'package:suguna_student_app/modules/home/controllers/home_controller.dart';
 
 class MyFeedbackController extends GetxController {
   final _feedbackService = ServiceLocator.get<FeedbackApiService>();
@@ -23,6 +25,9 @@ class MyFeedbackController extends GetxController {
   
   // Selected staff (if staff-based feedback)
   var selectedStaff = Rxn<Map<String, dynamic>>();
+
+  // Flag to show teacher selection list as a sub-view
+  var isSelectingStaff = false.obs;
   
   // Answers mapping: { fieldId: { 'fieldId': '...', 'fieldValue': '...' } }
   var answers = <String, Map<String, dynamic>>{}.obs;
@@ -68,6 +73,15 @@ class MyFeedbackController extends GetxController {
 
       if (response['status'] == true && response['data'] != null) {
         activeForms.value = List<Map<String, dynamic>>.from(response['data']);
+
+        // Auto-select first staff if available and none selected yet
+        if (selectedStaff.value == null && activeForms.isNotEmpty) {
+          final firstForm = activeForms.first;
+          final staffList = List<Map<String, dynamic>>.from(firstForm['staffPending'] ?? []);
+          if (staffList.isNotEmpty) {
+            selectedStaff.value = staffList.first;
+          }
+        }
       }
     } on ApiException catch (e) {
       AppSnackbar.show(e.message, type: SnackType.error);
@@ -78,6 +92,7 @@ class MyFeedbackController extends GetxController {
 
   void selectStaff(Map<String, dynamic> staff) {
     selectedStaff.value = staff;
+    isSelectingStaff.value = false;
     // Reset answers when switching staff
     answers.clear();
   }
@@ -119,15 +134,45 @@ class MyFeedbackController extends GetxController {
 
       if (response['status'] == true) {
         AppSnackbar.show('Feedback submitted successfully', type: SnackType.success);
-        selectedStaff.value = null;
         answers.clear();
-        await loadActiveFeedback(); // Refresh to see if more staff/forms are pending
+        selectedStaff.value = null; // Clear current selection to trigger auto-selection of next staff
+        
+        await loadActiveFeedback();
+
+        // Check if all feedback is completed
+        bool anyPending = false;
+        if (activeForms.isNotEmpty) {
+          for (var form in activeForms) {
+            final staffPending = form['staffPending'];
+            if (staffPending is List && staffPending.isNotEmpty) {
+              anyPending = true;
+              break;
+            }
+          }
+        }
+
+        if (!anyPending || activeForms.isEmpty) {
+          // Refresh home profile to update feedbackEnabled flag
+          try {
+            final homeController = Get.find<HomeController>();
+            await homeController.fetchProfile();
+          } catch (e) {
+            debugPrint("HomeController not found or error fetching profile: $e");
+          }
+          
+          // Return to home - using navigatorKey to ensure we pop correctly without GetMaterialApp
+          await Future.delayed(const Duration(milliseconds: 500));
+          navigatorKey.currentState?.pop();
+        }
       } else {
         AppSnackbar.show(response['message'] ?? 'Failed to submit feedback', type: SnackType.error);
       }
     } on ApiException catch (e) {
+      debugPrint("ApiException during feedback submission: ${e.message}");
       AppSnackbar.show(e.message, type: SnackType.error);
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint("Error during feedback submission: $e");
+      debugPrint(stack.toString());
       AppSnackbar.show('An error occurred during submission', type: SnackType.error);
     } finally {
       isSubmitting.value = false;

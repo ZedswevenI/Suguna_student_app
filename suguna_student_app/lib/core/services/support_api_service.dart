@@ -34,7 +34,7 @@ class SupportApiService extends ApiService {
   /// Get all support tickets
   Future<Map<String, dynamic>> getTickets() async {
     try {
-      final response = await post('/institue/support/list/student?list=full',body: {
+      final response = await post('/institue/support/list/student?list=full&studentNo=${authApiService.admissionNo}',body: {
         'tenantId' : authApiService.tenantId
       });
       return response;
@@ -73,6 +73,27 @@ class SupportApiService extends ApiService {
   Future<Map<String, dynamic>> getSecurityCode() async {
     try {
       final response = await get('/support/security-code');
+      return response;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Reopen support ticket
+  Future<Map<String, dynamic>> reopenTicket({
+    required String ticketId,
+    required String reason,
+  }) async {
+    try {
+      final response = await post(
+        '/institue/support/reopen',
+        body: {
+          'entiId': authApiService.tenantId,
+          'ticketId': ticketId,
+          'studentNo': authApiService.admissionNo,
+          'reason': reason,
+        },
+      );
       return response;
     } catch (e) {
       rethrow;

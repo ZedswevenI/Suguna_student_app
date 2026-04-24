@@ -17,8 +17,8 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
 
     return Obx(() => WillPopScope(
       onWillPop: () async {
-        if (controller.selectedStaff.value != null) {
-          controller.selectedStaff.value = null;
+        if (controller.isSelectingStaff.value) {
+          controller.isSelectingStaff.value = false;
           return false;
         }
         return true;
@@ -30,8 +30,8 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
-              if (controller.selectedStaff.value != null) {
-                controller.selectedStaff.value = null;
+              if (controller.isSelectingStaff.value) {
+                controller.isSelectingStaff.value = false;
               } else {
                 context.pop();
               }
@@ -41,8 +41,8 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
         body: controller.isLoading.value
             ? const Center(child: CircularProgressIndicator())
             : controller.activeForms.isEmpty
-                ? _buildEmptyState()
-                : _buildMainContent(isTablet),
+            ? _buildEmptyState()
+            : _buildMainContent(isTablet),
       ),
     ));
   }
@@ -77,16 +77,16 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
     final hasStaff = staffPending.isNotEmpty;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(isTablet ? 32 : 16),
+      padding: EdgeInsets.all(isTablet ? 16 : 8),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 800),
+          constraints: const BoxConstraints(maxWidth: 1200),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(currentForm),
               const SizedBox(height: 24),
-              if (hasStaff && controller.selectedStaff.value == null)
+              if (hasStaff && controller.isSelectingStaff.value)
                 _buildStaffSelection(staffPending, isTablet)
               else if (!hasStaff || controller.selectedStaff.value != null)
                 _buildFeedbackForm(currentForm, isTablet),
@@ -101,10 +101,34 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppText(
-          form['title'] ?? 'Feedback Form',
-          style: AppTextStyle.headlineSmall,
-          fontWeight: FontWeight.bold,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AppText(
+                form['title'] ?? 'Feedback Form',
+                style: AppTextStyle.headlineSmall,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (controller.profileData['batchCode'] != null) ...[
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                ),
+                child: AppText(
+                  controller.profileData['batchCode'],
+                  style: AppTextStyle.labelLarge,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
         ),
         if (form['description'] != null) ...[
           const SizedBox(height: 8),
@@ -197,6 +221,7 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
   Widget _buildFeedbackForm(Map<String, dynamic> form, bool isTablet) {
     final staff = controller.selectedStaff.value;
     final questions = List<Map<String, dynamic>>.from(form['questions'] ?? []);
+    final groupedQuestions = _groupQuestionsByPart(questions);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,21 +242,35 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppText(
-                        "Giving feedback for:",
-                        style: AppTextStyle.bodySmall,
-                        color: Colors.blue[800],
+                      Row(
+                        children: [
+                          AppText(
+                            staff['staffName'] ?? '',
+                            style: AppTextStyle.bodyLarge,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          if (staff['subjectName'] != null) ...[
+                             const AppText(" | ", style: AppTextStyle.bodyMedium),
+                             AppText(
+                              staff['subjectName'],
+                              style: AppTextStyle.bodyMedium,
+                              color: AppColors.textSecondary,
+                            ),
+                          ],
+                        ],
                       ),
-                      AppText(
-                        staff['staffName'] ?? '',
-                        style: AppTextStyle.bodyLarge,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      if (form['phase'] != null)
+                        AppText(
+                          "Phase ${form['phase']}",
+                          style: AppTextStyle.bodySmall,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
                     ],
                   ),
                 ),
                 TextButton(
-                  onPressed: () => controller.selectedStaff.value = null,
+                  onPressed: () => controller.isSelectingStaff.value = true,
                   child: const Text("Change"),
                 ),
               ],
@@ -239,8 +278,32 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
           ),
           const SizedBox(height: 24),
         ],
-        ...questions.map((q) => _buildQuestionCard(q)).toList(),
-        const SizedBox(height: 32),
+
+        ...groupedQuestions.entries.map((entry) {
+          final partName = entry.key;
+          final partQuestions = entry.value;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (partName.isNotEmpty && partName != 'General') ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16, top: 8),
+                  child: AppText(
+                    "Part $partName",
+                    style: AppTextStyle.titleMedium,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+              ...partQuestions.map((q) => _buildQuestionCard(q)).toList(),
+              const SizedBox(height: 16),
+            ],
+          );
+        }).toList(),
+
+        const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
           height: 54,
@@ -260,11 +323,11 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
             child: controller.isSubmitting.value
                 ? const CircularProgressIndicator(color: Colors.white)
                 : const AppText(
-                    "Submit Feedback",
-                    style: AppTextStyle.titleMedium,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+              "Submit Feedback",
+              style: AppTextStyle.titleMedium,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           )),
         ),
         const SizedBox(height: 40),
@@ -272,13 +335,25 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
     );
   }
 
+  Map<String, List<Map<String, dynamic>>> _groupQuestionsByPart(List<Map<String, dynamic>> questions) {
+    Map<String, List<Map<String, dynamic>>> grouped = {};
+    for (var q in questions) {
+      String part = q['part'] ?? 'General';
+      if (!grouped.containsKey(part)) {
+        grouped[part] = [];
+      }
+      grouped[part]!.add(q);
+    }
+    return grouped;
+  }
+
   Widget _buildQuestionCard(Map<String, dynamic> question) {
     final fieldId = question['fieldId'];
     final options = List<Map<String, dynamic>>.from(question['fieldOptions'] ?? []);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -290,58 +365,66 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          AppText(
-            question['fieldText'] ?? '',
-            style: AppTextStyle.titleSmall,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+          Expanded(
+            flex: 2,
+            child: AppText(
+              question['fieldText'] ?? '',
+              style: AppTextStyle.titleSmall,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
           ),
-          const SizedBox(height: 20),
-          Obx(() {
-            final selectedValue = controller.answers[fieldId]?['fieldValue'];
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: options.map((option) {
-                final isSelected = selectedValue == option['label'];
-                return InkWell(
-                  onTap: () => controller.setAnswer(fieldId, option['label']),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary.withOpacity(0.1) : Colors.grey[50],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected ? AppColors.primary : Colors.grey[200]!,
-                        width: 1.5,
+          const SizedBox(width: 24),
+          Expanded(
+            flex: 3,
+            child: Obx(() {
+              final selectedValue = controller.answers[fieldId]?['fieldValue'];
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                children: options.map((option) {
+                  final isSelected = selectedValue == option['label'];
+                  return InkWell(
+                    onTap: () => controller.setAnswer(fieldId, option['label']),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.primary.withOpacity(0.1) : Colors.grey[50],
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: isSelected ? AppColors.primary : Colors.grey[200]!,
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isSelected) 
+                            const Padding(
+                              padding: EdgeInsets.only(right: 6),
+                              child: Icon(Icons.check_circle, size: 14, color: AppColors.primary),
+                            ),
+                          Text(
+                            option['label'],
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isSelected ? AppColors.primary : Colors.grey[700],
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isSelected) 
-                          const Padding(
-                            padding: EdgeInsets.only(right: 8),
-                            child: Icon(Icons.check_circle, size: 18, color: AppColors.primary),
-                          ),
-                        Text(
-                          option['label'],
-                          style: TextStyle(
-                            color: isSelected ? AppColors.primary : Colors.grey[700],
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            );
-          }),
+                  );
+                }).toList(),
+              );
+            }),
+          ),
         ],
       ),
     );

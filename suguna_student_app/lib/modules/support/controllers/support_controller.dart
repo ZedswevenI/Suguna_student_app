@@ -139,4 +139,29 @@ class SupportController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  Future<void> reopenTicket(String ticketId, String reason) async {
+    if (reason.isEmpty) {
+      AppSnackbar.show('Please provide a reason for reopening', type: SnackType.error);
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      final response = await supportService.reopenTicket(
+        ticketId: ticketId,
+        reason: reason,
+      );
+      if (response['status'] == true) {
+        AppSnackbar.show(response['message'] ?? 'Ticket reopened successfully');
+        loadSupportTickets();
+      } else {
+        AppSnackbar.show(response['message'] ?? 'Failed to reopen ticket', type: SnackType.error);
+      }
+    } catch (e) {
+      AppSnackbar.show('Error reopening ticket', type: SnackType.error);
+    } finally {
+      isLoading.value = false;
+    }
+  }
 }

@@ -48,7 +48,7 @@ class SupportView extends GetView<SupportController> {
 
                   controller.isNewTicket.value
                       ? _newTicketCard(isTablet)
-                      : _ticketList(isTablet),
+                      : _ticketList(isTablet,context),
                 ],
               ),
             ),
@@ -285,7 +285,7 @@ class SupportView extends GetView<SupportController> {
   // ---------------------------------------------------------------------------
   // TICKET LIST
   // ---------------------------------------------------------------------------
-  Widget _ticketList(bool isTablet) {
+  Widget _ticketList(bool isTablet,BuildContext context) {
     if (controller.supportTickets.isEmpty) {
       return Center(
         child: Padding(
@@ -398,10 +398,82 @@ class SupportView extends GetView<SupportController> {
                     color: Colors.green,
                   ),
                 ),
+
+              /// Reopen Button (if status is not OPEN)
+              if (status != 'OPEN')
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _showReopenDialog(context, ticket['id']),
+                      icon: const Icon(Icons.refresh, size: 18),
+                      label: const Text("Reopen Ticket"),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.primary),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         );
       }).toList(),
+    );
+  }
+
+  void _showReopenDialog(BuildContext context, String ticketId) {
+    final reasonController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const AppText("Reopen Ticket", style: AppTextStyle.titleLarge),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AppText(
+              "Please provide a reason for reopening this ticket.",
+              style: AppTextStyle.bodyMedium,
+              color: Colors.black54,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: reasonController,
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: "Enter reason...",
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              controller.reopenTicket(ticketId, reasonController.text);
+              Navigator.pop(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: const Text("Submit", style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
     );
   }
 }
