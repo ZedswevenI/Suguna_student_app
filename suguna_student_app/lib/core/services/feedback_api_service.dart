@@ -1,18 +1,23 @@
 import 'package:suguna_student_app/core/services/api_service.dart';
+import 'package:suguna_student_app/core/services/auth_api_service.dart';
 
 /// API Service for Feedback Module
 class FeedbackApiService extends ApiService {
-  /// Submit feedback
-  Future<Map<String, dynamic>> submitFeedback({
-    required String feedback,
-    required double rating,
+  final AuthApiService _authApiService = AuthApiService();
+
+  /// Get active feedback forms for student
+  Future<Map<String, dynamic>> getActiveFeedback({
+    required String entiId,
+    required String studentId,
+    required String batchCode,
   }) async {
     try {
       final response = await post(
-        '/feedback',
+        '/feedback/student/active',
         body: {
-          'feedback': feedback,
-          'rating': rating,
+          'entiId': entiId,
+          'studentId': studentId,
+          'batchCode': batchCode,
         },
       );
       return response;
@@ -21,50 +26,29 @@ class FeedbackApiService extends ApiService {
     }
   }
 
-  /// Get all feedbacks
-  Future<Map<String, dynamic>> getFeedbacks() async {
-    try {
-      final response = await get('/feedback');
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// Get feedback by ID
-  Future<Map<String, dynamic>> getFeedbackById(String feedbackId) async {
-    try {
-      final response = await get('/feedback/$feedbackId');
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// Update feedback
-  Future<Map<String, dynamic>> updateFeedback({
-    required String feedbackId,
-    required String feedback,
-    required double rating,
+  /// Submit student feedback
+  Future<Map<String, dynamic>> submitStudentFeedback({
+    required String entiId,
+    required String studentId,
+    required String admissionNo,
+    required String formId,
+    required String batchCode,
+    String? staffId,
+    required List<Map<String, dynamic>> answers,
   }) async {
     try {
-      final response = await put(
-        '/feedback/$feedbackId',
+      final response = await post(
+        '/feedback/student/submit',
         body: {
-          'feedback': feedback,
-          'rating': rating,
+          'entiId': entiId,
+          'studentId': studentId,
+          'admissionNo': admissionNo,
+          'formId': formId,
+          'batchCode': batchCode,
+          if (staffId != null) 'staffId': staffId,
+          'answers': answers,
         },
       );
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  /// Delete feedback
-  Future<Map<String, dynamic>> deleteFeedback(String feedbackId) async {
-    try {
-      final response = await delete('/feedback/$feedbackId');
       return response;
     } catch (e) {
       rethrow;

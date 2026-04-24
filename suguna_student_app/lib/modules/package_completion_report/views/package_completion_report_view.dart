@@ -93,7 +93,7 @@ class PackageCompletionReportView
                       extra: url,
                     );
                   },
-                  child: const Text("View Report"),
+                  child: const Text("View file"),
                 )
               ],
             ),

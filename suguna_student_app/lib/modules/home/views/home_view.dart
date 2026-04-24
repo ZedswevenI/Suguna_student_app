@@ -127,20 +127,22 @@ class HomeView extends GetView<HomeController> {
                     gradient: _gradGold(),
                     onTap: controller.navigateToSupport,
                   ),
-                  // _modernCard(
-                  //   title: AppStrings.packageCompletion,
-                  //   subtitle: "Course progress",
-                  //   icon: Icons.task_alt_outlined,
-                  //   gradient: _gradOrange(),
-                  //   onTap: controller.navigateToPackageCompletionReport,
-                  // ),
-                  // _modernCard(
-                  //   title: AppStrings.myFeedback,
-                  //   subtitle: "Your feedback",
-                  //   icon: Icons.feedback_outlined,
-                  //   gradient: _gradTeal(),
-                  //   onTap: controller.navigateToMyFeedback,
-                  // ),
+                  _modernCard(
+                    title: AppStrings.packageCompletion,
+                    subtitle: "Materials",
+                    icon: Icons.task_alt_outlined,
+                    gradient: _gradOrange(),
+                    onTap: controller.navigateToPackageCompletionReport,
+                  ),
+                  Obx(() => controller.feedbackEnabled.value
+                      ? _modernCard(
+                          title: AppStrings.myFeedback,
+                          subtitle: "Your feedback",
+                          icon: Icons.feedback_outlined,
+                          gradient: _gradTeal(),
+                          onTap: controller.navigateToMyFeedback,
+                        )
+                      : const SizedBox.shrink()),
                 ],
               )
             ],

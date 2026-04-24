@@ -6,17 +6,34 @@ import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/services/app_snackbar.dart';
 import 'package:suguna_student_app/core/services/auth_api_service.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
+import 'package:suguna_student_app/core/services/service_locator.dart';
+import 'package:suguna_student_app/core/services/profile_api_service.dart';
 
 class HomeController extends GetxController {
   // Observable variables
   var isLoading = false.obs;
+  var feedbackEnabled = false.obs;
   late GoRouter router;
   AuthApiService authApiService = AuthApiService();
+  final profileApiService = ServiceLocator.get<ProfileApiService>();
 
   @override
   void onInit() {
     super.onInit();
     // Initialize home data
+    fetchProfile();
+  }
+
+  Future<void> fetchProfile() async {
+    try {
+      final response = await profileApiService.getProfile();
+      print("Feedback ${response['data']['feedbackEnabled'] }");
+      if (response['status'] == true && response['data'] != null) {
+        feedbackEnabled.value = response['data']['feedbackEnabled'] ?? false;
+      }
+    } catch (e) {
+      debugPrint("Error fetching profile: $e");
+    }
   }
 
   void setRouter(GoRouter routerInstance) {

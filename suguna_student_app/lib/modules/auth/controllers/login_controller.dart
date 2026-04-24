@@ -9,7 +9,7 @@ import '../../../core/services/app_snackbar.dart';
 import '../../../core/services/auth_api_service.dart';
 
 class LoginController extends GetxController {
-  final usernameController = TextEditingController(text: kDebugMode ? '90202590004' : '');
+  final usernameController = TextEditingController(text: kDebugMode ? '9020642590041' : '');
   // 1154642680002
   final passwordController = TextEditingController();
   final formKey = GlobalKey<FormState>();
