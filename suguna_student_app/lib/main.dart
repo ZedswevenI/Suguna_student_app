@@ -3,34 +3,93 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tex/flutter_tex.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:managed_configurations/managed_configurations.dart';
 import 'package:no_screenshot/no_screenshot.dart';
+import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/routes/route_config.dart';
+import 'package:suguna_student_app/core/services/auth_api_service.dart';
 import 'package:suguna_student_app/core/services/service_locator.dart';
 import 'package:suguna_student_app/core/theme/app_theme.dart';
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-void main() async{
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  // Initialize services
   await TeXRenderingServer.start();
   await GetStorage.init();
   final noScreenshot = NoScreenshot.instance;
   await noScreenshot.screenshotOff();
   ServiceLocator.setupServices();
+
+  // Attempt MDM silent login before the app renders so the router sees the
+  // correct auth state from the very first redirect evaluation.
+  await _tryMdmSilentLogin();
+
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+/// Reads MDM config and silently logs in if a student_id is configured and
+/// the user is not already authenticated.
+Future<void> _tryMdmSilentLogin() async {
+  try {
+    final managedConfig = ManagedConfigurations();
+    final config = await managedConfig.getManagedConfigurations;
+    print("Confges ${config}");
+    if (config == null || !config.containsKey('student_id')) return;
+
+    final studentId = config['student_id']?.toString();
+    if (studentId == null || studentId.isEmpty) return;
+
+    final authService = AuthApiService();
+    if (authService.isAuthenticated()) return;
+
+    await authService.login(username: studentId);
+  } catch (e) {
+    debugPrint('MDM silent login failed: $e');
+  }
+}
+
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final _managedConfig = ManagedConfigurations();
+  final _authApiService = AuthApiService();
+
+  @override
+  void initState() {
+    super.initState();
+    // Listen for live MDM updates (e.g. admin changes student_id remotely)
+    _managedConfig.mangedConfigurationsStream.listen((config) {
+      if (config != null) _handleMdmLiveUpdate(config);
+    });
+  }
+
+  Future<void> _handleMdmLiveUpdate(Map<String, dynamic> config) async {
+    final studentId = config['student_id']?.toString();
+    if (studentId == null || studentId.isEmpty) return;
+    if (_authApiService.isAuthenticated()) return;
+
+    try {
+      final response = await _authApiService.login(username: studentId);
+      if (response['status'] == true) {
+        RouteConfig.router.go(AppRoutes.home);
+      }
+    } catch (e) {
+      debugPrint('MDM live update login failed: $e');
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Using GetMaterialApp for GetX state management
-    // go_router is integrated via RouteConfig
     return GetMaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,

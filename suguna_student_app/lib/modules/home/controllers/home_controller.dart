@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:managed_configurations/managed_configurations.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/services/app_snackbar.dart';
@@ -13,6 +14,7 @@ class HomeController extends GetxController {
   // Observable variables
   var isLoading = false.obs;
   var feedbackEnabled = false.obs;
+  var isMdmManaged = false.obs;
   late GoRouter router;
   AuthApiService authApiService = AuthApiService();
   final profileApiService = ServiceLocator.get<ProfileApiService>();
@@ -20,8 +22,18 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // Initialize home data
     fetchProfile();
+    _checkMdmConfig();
+  }
+
+  Future<void> _checkMdmConfig() async {
+    try {
+      final config = await ManagedConfigurations().getManagedConfigurations;
+      final studentId = config?['student_id']?.toString();
+      isMdmManaged.value = studentId != null && studentId.isNotEmpty;
+    } catch (_) {
+      isMdmManaged.value = false;
+    }
   }
 
   Future<void> fetchProfile() async {

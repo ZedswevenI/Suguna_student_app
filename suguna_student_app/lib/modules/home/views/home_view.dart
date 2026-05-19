@@ -23,10 +23,12 @@ class HomeView extends GetView<HomeController> {
         title: AppStrings.appName,
         showBackButton: false,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => controller.showLogoutDialog(context),
-          ),
+          Obx(() => controller.isMdmManaged.value
+              ? const SizedBox.shrink()
+              : IconButton(
+                  icon: const Icon(Icons.logout),
+                  onPressed: () => controller.showLogoutDialog(context),
+                )),
         ],
       ),
       body: SingleChildScrollView(
