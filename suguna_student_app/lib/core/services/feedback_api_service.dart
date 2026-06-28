@@ -34,6 +34,7 @@ class FeedbackApiService extends ApiService {
     required String formId,
     required String batchCode,
     String? staffId,
+    String? remarks,
     required List<Map<String, dynamic>> answers,
   }) async {
     try {
@@ -46,6 +47,7 @@ class FeedbackApiService extends ApiService {
           'formId': formId,
           'batchCode': batchCode,
           if (staffId != null) 'staffId': staffId,
+          if (remarks != null && remarks.isNotEmpty) 'remarks': remarks,
           'answers': answers,
         },
       );

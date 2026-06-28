@@ -22,15 +22,24 @@ class MyFeedbackController extends GetxController {
   
   // Active feedback forms
   var activeForms = <Map<String, dynamic>>[].obs;
-  
+
+  // Full staff list (pending + submitted) for display
+  var allStaff = <Map<String, dynamic>>[].obs;
+
+  // Locally tracked submitted staff IDs
+  var submittedStaffIds = <String>{}.obs;
+
   // Selected staff (if staff-based feedback)
   var selectedStaff = Rxn<Map<String, dynamic>>();
 
   // Flag to show teacher selection list as a sub-view
   var isSelectingStaff = false.obs;
-  
+
   // Answers mapping: { fieldId: { 'fieldId': '...', 'fieldValue': '...' } }
   var answers = <String, Map<String, dynamic>>{}.obs;
+
+  // Remarks for the feedback form
+  var remarks = ''.obs;
 
   @override
   void onInit() {
@@ -74,12 +83,18 @@ class MyFeedbackController extends GetxController {
       if (response['status'] == true && response['data'] != null) {
         activeForms.value = List<Map<String, dynamic>>.from(response['data']);
 
-        // Auto-select first staff if available and none selected yet
-        if (selectedStaff.value == null && activeForms.isNotEmpty) {
+        if (activeForms.isNotEmpty) {
           final firstForm = activeForms.first;
-          final staffList = List<Map<String, dynamic>>.from(firstForm['staffPending'] ?? []);
-          if (staffList.isNotEmpty) {
-            selectedStaff.value = staffList.first;
+          final pending = List<Map<String, dynamic>>.from(firstForm['staffPending'] ?? []);
+
+          // Populate allStaff only on first load
+          if (allStaff.isEmpty && pending.isNotEmpty) {
+            allStaff.value = pending;
+          }
+
+          // Auto-select first pending staff on initial load only
+          if (selectedStaff.value == null && pending.isNotEmpty) {
+            selectedStaff.value = pending.first;
           }
         }
       }
@@ -90,11 +105,24 @@ class MyFeedbackController extends GetxController {
     }
   }
 
+  bool get isLastPendingStaff {
+    if (allStaff.isEmpty) return true;
+    final pendingCount = allStaff
+        .where((s) => !submittedStaffIds.contains(s['staffId'] as String?))
+        .length;
+    return pendingCount <= 1;
+  }
+
   void selectStaff(Map<String, dynamic> staff) {
+    final staffId = staff['staffId'] as String?;
+    if (staffId != null && submittedStaffIds.contains(staffId)) {
+      AppSnackbar.show('Feedback already submitted for this staff', type: SnackType.error);
+      return;
+    }
     selectedStaff.value = staff;
     isSelectingStaff.value = false;
-    // Reset answers when switching staff
     answers.clear();
+    remarks.value = '';
   }
 
   void setAnswer(String fieldId, String value) {
@@ -110,7 +138,9 @@ class MyFeedbackController extends GetxController {
     final questions = List<Map<String, dynamic>>.from(currentForm['questions'] ?? []);
     
     for (var q in questions) {
-      if (!answers.containsKey(q['fieldId'])) {
+      final fieldId = q['fieldId'] as String;
+      final value = answers[fieldId]?['fieldValue'] as String?;
+      if (value == null || value.trim().isEmpty) {
         AppSnackbar.show('Please answer all questions', type: SnackType.error);
         return;
       }
@@ -122,21 +152,30 @@ class MyFeedbackController extends GetxController {
       final studentId = profileData['studentId'] ?? profileData['student']?['_id'] ?? '';
       final admissionNo = profileData['admissionNo'] ?? '';
 
+      final submittedStaffId = selectedStaff.value?['staffId'] as String?;
+
       final response = await _feedbackService.submitStudentFeedback(
         entiId: _authService.tenantId ?? '',
         studentId: studentId,
         admissionNo: admissionNo,
         formId: formId,
         batchCode: batchCode,
-        staffId: selectedStaff.value?['staffId'],
+        staffId: submittedStaffId,
+        remarks: remarks.value.trim(),
         answers: answers.values.toList(),
       );
 
       if (response['status'] == true) {
         AppSnackbar.show('Feedback submitted successfully', type: SnackType.success);
+
+        // Track submitted staff and reset form state
+        if (submittedStaffId != null) {
+          submittedStaffIds.add(submittedStaffId);
+        }
         answers.clear();
-        selectedStaff.value = null; // Clear current selection to trigger auto-selection of next staff
-        
+        remarks.value = '';
+        selectedStaff.value = null;
+
         await loadActiveFeedback();
 
         // Check if all feedback is completed
@@ -159,10 +198,18 @@ class MyFeedbackController extends GetxController {
           } catch (e) {
             debugPrint("HomeController not found or error fetching profile: $e");
           }
-          
-          // Return to home - using navigatorKey to ensure we pop correctly without GetMaterialApp
+
           await Future.delayed(const Duration(milliseconds: 500));
           navigatorKey.currentState?.pop();
+        } else {
+          // Auto-advance to next pending staff
+          final nextPending = List<Map<String, dynamic>>.from(
+            activeForms.first['staffPending'] ?? [],
+          );
+          if (nextPending.isNotEmpty) {
+            selectedStaff.value = nextPending.first;
+            isSelectingStaff.value = false;
+          }
         }
       } else {
         AppSnackbar.show(response['message'] ?? 'Failed to submit feedback', type: SnackType.error);

@@ -3,15 +3,18 @@ import 'package:dio/dio.dart';
 /// Base API Service class for handling HTTP requests using Dio
 class ApiService {
   // Base URL - Update this with your actual API base URL
+  static const String baseUrl = "https://portalapi.z7i.in/api/crm";
   // static const String baseUrl = 'http://143.110.182.180:3012/api/crm';
   // static const String baseUrl = 'http://143.110.191.245:3012/api/crm';
-  static const String baseUrl = 'http://139.59.74.100:3012/api/crm';
-  //    static const String baseUrl = 'http://192.168.0.113:3012/api/crm';
+  // static const String baseUrl = 'http://139.59.74.100:3012/api/crm';
+  // static const String baseUrl = 'http://192.168.0.102:3012/api/crm';
 
   // Timeout duration
   static const Duration timeout = Duration(seconds: 30);
 
+
   late Dio _dio;
+
 
   ApiService() {
     _dio = Dio(

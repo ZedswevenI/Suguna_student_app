@@ -71,10 +71,8 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
   }
 
   Widget _buildMainContent(bool isTablet) {
-    // For now, we take the first active form. If multiple forms exist, we could add a selector.
     final currentForm = controller.activeForms.first;
-    final staffPending = List<Map<String, dynamic>>.from(currentForm['staffPending'] ?? []);
-    final hasStaff = staffPending.isNotEmpty;
+    final hasStaff = controller.allStaff.isNotEmpty;
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(isTablet ? 16 : 8),
@@ -87,7 +85,7 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
               _buildHeader(currentForm),
               const SizedBox(height: 24),
               if (hasStaff && controller.isSelectingStaff.value)
-                _buildStaffSelection(staffPending, isTablet)
+                _buildStaffSelection(controller.allStaff, isTablet)
               else if (!hasStaff || controller.selectedStaff.value != null)
                 _buildFeedbackForm(currentForm, isTablet),
             ],
@@ -143,7 +141,7 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
   }
 
   Widget _buildStaffSelection(List<Map<String, dynamic>> staffList, bool isTablet) {
-    return Column(
+    return Obx(() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const AppText(
@@ -164,13 +162,21 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
           itemCount: staffList.length,
           itemBuilder: (context, index) {
             final staff = staffList[index];
+            final staffId = staff['staffId'] as String?;
+            final isSubmitted = staffId != null &&
+                controller.submittedStaffIds.contains(staffId);
+
             return InkWell(
               onTap: () => controller.selectStaff(staff),
+              borderRadius: BorderRadius.circular(16),
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isSubmitted ? Colors.green[50] : Colors.white,
                   borderRadius: BorderRadius.circular(16),
+                  border: isSubmitted
+                      ? Border.all(color: Colors.green[300]!, width: 1.5)
+                      : null,
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.04),
@@ -182,18 +188,44 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: Colors.blue[50],
-                      child: Icon(Icons.person, color: Colors.blue[400], size: 32),
+                    Stack(
+                      children: [
+                        CircleAvatar(
+                          radius: 28,
+                          backgroundColor:
+                              isSubmitted ? Colors.green[100] : Colors.blue[50],
+                          child: Icon(
+                            Icons.person,
+                            color: isSubmitted
+                                ? Colors.green[600]
+                                : Colors.blue[400],
+                            size: 32,
+                          ),
+                        ),
+                        if (isSubmitted)
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: Colors.green,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.check,
+                                  size: 12, color: Colors.white),
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     Text(
                       staff['staffName'] ?? 'Unknown Staff',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
+                        color: isSubmitted ? Colors.green[700] : Colors.black,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -204,7 +236,27 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
                         staff['subjectName'],
                         style: TextStyle(
                           fontSize: 11,
-                          color: Colors.grey[600],
+                          color:
+                              isSubmitted ? Colors.green[500] : Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                    if (isSubmitted) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.green[100],
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'Submitted',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.green[700],
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -215,7 +267,7 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
           },
         ),
       ],
-    );
+    ));
   }
 
   Widget _buildFeedbackForm(Map<String, dynamic> form, bool isTablet) {
@@ -303,6 +355,58 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
           );
         }).toList(),
 
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 15,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AppText(
+                'Remarks',
+                style: AppTextStyle.titleSmall,
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                onChanged: (value) => controller.remarks.value = value,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: 'Enter your remarks (optional)...',
+                  hintStyle: TextStyle(color: Colors.grey[400], fontSize: 13),
+                  filled: true,
+                  fillColor: Colors.grey[50],
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.grey[200]!),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.grey[200]!),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide:
+                        const BorderSide(color: AppColors.primary, width: 1.5),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
@@ -322,12 +426,21 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
             ),
             child: controller.isSubmitting.value
                 ? const CircularProgressIndicator(color: Colors.white)
-                : const AppText(
-              "Submit Feedback",
-              style: AppTextStyle.titleMedium,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AppText(
+                        controller.isLastPendingStaff ? "Submit" : "Submit & Next",
+                        style: AppTextStyle.titleMedium,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                      if (!controller.isLastPendingStaff) ...[
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_forward, color: Colors.white, size: 18),
+                      ],
+                    ],
+                  ),
           )),
         ),
         const SizedBox(height: 40),
@@ -349,7 +462,61 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
 
   Widget _buildQuestionCard(Map<String, dynamic> question) {
     final fieldId = question['fieldId'];
+    final fieldType = question['fieldType'] ?? 'radio';
     final options = List<Map<String, dynamic>>.from(question['fieldOptions'] ?? []);
+
+    if (fieldType == 'text') {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppText(
+              question['fieldText'] ?? '',
+              style: AppTextStyle.titleSmall,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              onChanged: (value) => controller.setAnswer(fieldId, value),
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: 'Enter your feedback...',
+                hintStyle: TextStyle(color: Colors.grey[400], fontSize: 13),
+                filled: true,
+                fillColor: Colors.grey[50],
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey[200]!),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey[200]!),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -404,7 +571,7 @@ class MyFeedbackView extends GetView<MyFeedbackController> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (isSelected) 
+                          if (isSelected)
                             const Padding(
                               padding: EdgeInsets.only(right: 6),
                               child: Icon(Icons.check_circle, size: 14, color: AppColors.primary),

@@ -32,16 +32,16 @@ void main() async {
   runApp(const MyApp());
 }
 
-/// Reads MDM config and silently logs in if a student_id is configured and
+/// Reads MDM config and silently logs in if enrollmentNumber is configured and
 /// the user is not already authenticated.
 Future<void> _tryMdmSilentLogin() async {
   try {
     final managedConfig = ManagedConfigurations();
     final config = await managedConfig.getManagedConfigurations;
-    print("Confges ${config}");
-    if (config == null || !config.containsKey('student_id')) return;
+    print("Confird ${config}");
+    if (config == null || !config.containsKey('enrollmentNumber')) return;
 
-    final studentId = config['student_id']?.toString();
+    final studentId = config['enrollmentNumber']?.toString();
     if (studentId == null || studentId.isEmpty) return;
 
     final authService = AuthApiService();
@@ -67,14 +67,14 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    // Listen for live MDM updates (e.g. admin changes student_id remotely)
+    // Listen for live MDM updates (e.g. admin changes enrollmentNumber remotely)
     _managedConfig.mangedConfigurationsStream.listen((config) {
       if (config != null) _handleMdmLiveUpdate(config);
     });
   }
 
   Future<void> _handleMdmLiveUpdate(Map<String, dynamic> config) async {
-    final studentId = config['student_id']?.toString();
+    final studentId = config['enrollmentNumber']?.toString();
     if (studentId == null || studentId.isEmpty) return;
     if (_authApiService.isAuthenticated()) return;
 
@@ -94,7 +94,7 @@ class _MyAppState extends State<MyApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.lightTheme,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light,
       routerDelegate: RouteConfig.router.routerDelegate,
       routeInformationParser: RouteConfig.router.routeInformationParser,
       routeInformationProvider: RouteConfig.router.routeInformationProvider,

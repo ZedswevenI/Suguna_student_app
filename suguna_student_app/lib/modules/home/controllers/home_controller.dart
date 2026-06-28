@@ -29,7 +29,7 @@ class HomeController extends GetxController {
   Future<void> _checkMdmConfig() async {
     try {
       final config = await ManagedConfigurations().getManagedConfigurations;
-      final studentId = config?['student_id']?.toString();
+      final studentId = config?['enrollmentNumber']?.toString();
       isMdmManaged.value = studentId != null && studentId.isNotEmpty;
     } catch (_) {
       isMdmManaged.value = false;
@@ -148,14 +148,9 @@ class HomeController extends GetxController {
   }
 
   void logout() async {
-    // TODO: Clear user session, tokens, etc.
-    // Clear any stored data
-    Get.clearRouteTree();
-
-    // Navigate to login page
-    authApiService.logout();
-    await Future.delayed(Duration(milliseconds: 500));
+    await authApiService.logout();
+    Get.deleteAll();
     router.go(AppRoutes.login);
-    AppSnackbar.show(AppStrings.logoutSuccessful,);
+    AppSnackbar.show(AppStrings.logoutSuccessful);
   }
 }
