@@ -108,13 +108,13 @@ class HomeView extends GetView<HomeController> {
                     gradient: _gradOrange(),
                     onTap: controller.navigateToPtm,
                   ),
-                  // _modernCard(
-                  //   title: AppStrings.performanceReport,
-                  //   subtitle: "Scores & progress",
-                  //   icon: Icons.insights_outlined,
-                  //   gradient: _gradNavy(),
-                  //   onTap: controller.navigateToMyPerformanceReport,
-                  // ),
+                  _modernCard(
+                    title: AppStrings.performanceReport,
+                    subtitle: "Scores & progress",
+                    icon: Icons.insights_outlined,
+                    gradient: _gradNavy(),
+                    onTap: controller.navigateToMyPerformanceReport,
+                  ),
                   _modernCard(
                     title: AppStrings.myFiis,
                     subtitle: "Materials",

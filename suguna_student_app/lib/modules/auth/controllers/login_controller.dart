@@ -9,7 +9,9 @@ import '../../../core/services/app_snackbar.dart';
 import '../../../core/services/auth_api_service.dart';
 
 class LoginController extends GetxController {
-  final usernameController = TextEditingController(text: kDebugMode ? '9020642590055' : '');
+  final usernameController = TextEditingController(
+    text: kDebugMode ? '9020642590045' : '',
+  );
   // 1154642680002
   final passwordController = TextEditingController();
   final formKey = GlobalKey<FormState>();
@@ -46,9 +48,7 @@ class LoginController extends GetxController {
         isLoading.value = false;
         return false;
       }
-      final response = await authApiService.login(
-         username: username
-      );
+      final response = await authApiService.login(username: username);
       // Navigate to home page
       if (response['status'] == true) {
         context?.go(AppRoutes.home);
@@ -69,7 +69,7 @@ class LoginController extends GetxController {
         }
       }
     } catch (e) {
-      AppSnackbar.show(e.toString(),type: SnackType.error);
+      AppSnackbar.show(e.toString(), type: SnackType.error);
       return false;
     } finally {
       isLoading.value = false;
