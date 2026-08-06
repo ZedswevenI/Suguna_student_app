@@ -9,6 +9,8 @@ class MyPerformanceReportController extends GetxController {
   var errorMessage = ''.obs;
 
   var academicYear = ''.obs;
+  var academicYears = <String>[].obs;
+  var selectedTabIndex = 0.obs;
   var summary = <String, dynamic>{}.obs;
   var staffRemarks = <Map<String, dynamic>>[].obs;
   var assignments = <Map<String, dynamic>>[].obs;
@@ -17,9 +19,46 @@ class MyPerformanceReportController extends GetxController {
 
   @override
   void onInit() {
-    academicYear.value = performanceApi.getCurrentAcademicYear();
+    _initAcademicYears();
     loadPerformance();
     super.onInit();
+  }
+
+  /// Builds the selectable academic year list from the logged-in student's
+  /// profile (ayHistory + currentAcademicYear), defaulting to the current year.
+  void _initAcademicYears() {
+    final userData = performanceApi.authApiService.getUserData();
+    final years = <String>{};
+
+    final history = userData?['ayHistory'] as List?;
+    if (history != null) {
+      for (final entry in history) {
+        final year = (entry as Map?)?['academicYear']?.toString();
+        if (year != null && year.isNotEmpty) years.add(year);
+      }
+    }
+
+    final current = userData?['currentAcademicYear']?.toString();
+    if (current != null && current.isNotEmpty) years.add(current);
+
+    final sorted = years.toList()..sort((a, b) => b.compareTo(a));
+
+    academicYears.value =
+    sorted.isNotEmpty ? sorted : [performanceApi.getCurrentAcademicYear()];
+
+    academicYear.value = (current != null && current.isNotEmpty)
+        ? current
+        : academicYears.first;
+  }
+
+  void onYearChanged(String? year) {
+    if (year == null || year == academicYear.value) return;
+    academicYear.value = year;
+    loadPerformance();
+  }
+
+  void selectTab(int index) {
+    selectedTabIndex.value = index;
   }
 
   Future<void> loadPerformance() async {
@@ -33,15 +72,15 @@ class MyPerformanceReportController extends GetxController {
       if (response['status'] == true && response['data'] != null) {
         final data = response['data'] as Map<String, dynamic>;
         summary.value =
-            Map<String, dynamic>.from(data['summary'] ?? {});
+        Map<String, dynamic>.from(data['summary'] ?? {});
         staffRemarks.value =
-            List<Map<String, dynamic>>.from(data['staffRemarks'] ?? []);
+        List<Map<String, dynamic>>.from(data['staffRemarks'] ?? []);
         assignments.value =
-            List<Map<String, dynamic>>.from(data['assignments'] ?? []);
+        List<Map<String, dynamic>>.from(data['assignments'] ?? []);
         mockExams.value =
-            List<Map<String, dynamic>>.from(data['mockExams'] ?? []);
+        List<Map<String, dynamic>>.from(data['mockExams'] ?? []);
         schoolExams.value =
-            List<Map<String, dynamic>>.from(data['schoolExams'] ?? []);
+        List<Map<String, dynamic>>.from(data['schoolExams'] ?? []);
       } else {
         errorMessage.value = 'No performance data found';
       }

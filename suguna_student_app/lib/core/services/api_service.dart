@@ -7,7 +7,7 @@ class ApiService {
   // static const String baseUrl = 'http://143.110.182.180:3012/api/crm';
   // static const String baseUrl = 'http://143.110.191.245:3012/api/crm';
   // static const String baseUrl = 'http://139.59.74.100:3012/api/crm';
-  // static const String baseUrl = 'http://192.168.0.102:3012/api/crm';
+  // static const String baseUrl = 'http://192.168.1.42:3012/api/crm';
 
   // Timeout duration
   static const Duration timeout = Duration(seconds: 30);

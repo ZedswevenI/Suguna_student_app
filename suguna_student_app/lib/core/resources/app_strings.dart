@@ -38,7 +38,7 @@ class AppStrings {
   // static const String myAssessments = 'My Assessments';
 
 
-  static const String performanceReport = 'Performance Report';
+  static const String performanceReport = 'My Performance';
   static const String myFiis = 'My Library';
   static const String support = 'Support';
   static const String packageCompletion = 'Study materials';
@@ -88,7 +88,7 @@ class AppStrings {
   static const String noAttendanceRecords = 'No attendance records available';
 
   // Performance Report
-  static const String myPerformanceReport = 'My Performance Report';
+  static const String myPerformanceReport = 'My Performance';
   static const String score = 'Score';
   static const String grade = 'Grade';
   static const String subject = 'Subject';

@@ -176,39 +176,43 @@ class HomeView extends GetView<HomeController> {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.only(top: 20,left: 20,bottom: 12),
+          padding: const EdgeInsets.only(top: 20, left: 20, bottom: 12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Icon container
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    gradient: gradient,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: Colors.white, size: 28),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  gradient: gradient,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: Colors.white, size: 24),
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      title,
+                      style: AppTextStyle.titleMedium,
+                      fontWeight: FontWeight.w700,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    AppText(
+                      subtitle,
+                      style: AppTextStyle.bodySmall,
+                      color: Colors.grey[600],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(
-                    title,
-                    style: AppTextStyle.titleMedium,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  const SizedBox(height: 4),
-                  AppText(
-                    subtitle,
-                    style: AppTextStyle.bodySmall,
-                    color: Colors.grey[600],
-                  ),
-                ],
-              )
-
             ],
           ),
         ),

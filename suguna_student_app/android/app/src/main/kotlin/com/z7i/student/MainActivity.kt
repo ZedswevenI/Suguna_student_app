@@ -1,4 +1,4 @@
-package com.example.suguna_student_app
+package com.z7i.student
 
 import android.os.Bundle
 import android.view.WindowManager

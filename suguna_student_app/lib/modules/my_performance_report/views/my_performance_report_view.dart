@@ -8,8 +8,7 @@ import '../../../core/widgets/app_app_bar.dart';
 import '../../component/student_header.dart';
 import '../controllers/my_performance_report_controller.dart';
 
-class MyPerformanceReportView
-    extends GetView<MyPerformanceReportController> {
+class MyPerformanceReportView extends GetView<MyPerformanceReportController> {
   const MyPerformanceReportView({super.key});
 
   @override
@@ -18,9 +17,7 @@ class MyPerformanceReportView
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
-      appBar: const AppAppBar(
-        title: AppStrings.myPerformanceReport,
-      ),
+      appBar: const AppAppBar(title: AppStrings.myPerformanceReport),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -40,10 +37,10 @@ class MyPerformanceReportView
                 child: StudentHeader(isTablet: isTablet),
               ),
               _buildSummary(isTablet),
-              _buildStaffRemarks(isTablet),
-              _buildAssignments(isTablet),
-              _buildMockExams(isTablet),
-              _buildSchoolExams(isTablet),
+              const SizedBox(height: 12),
+              _buildTabSelector(isTablet),
+              const SizedBox(height: 4),
+              _buildTabContent(isTablet),
             ],
           ),
         );
@@ -61,8 +58,7 @@ class MyPerformanceReportView
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline,
-                size: 48, color: AppColors.error),
+            const Icon(Icons.error_outline, size: 48, color: AppColors.error),
             const SizedBox(height: 12),
             Text(
               controller.errorMessage.value.isEmpty
@@ -152,6 +148,105 @@ class MyPerformanceReportView
   }
 
   // ---------------------------------------------------------------------------
+  // Tabs (chip selector + content, all within the page's single scroll view)
+  // ---------------------------------------------------------------------------
+  static const _tabLabels = [
+    'Assignments',
+    'Mock Exams',
+    'School Exams',
+    // 'Staff Remarks',
+  ];
+
+  Widget _buildTabSelector(bool isTablet) {
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: isTablet ? 24 : 16),
+        itemCount: _tabLabels.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final isSelected = controller.selectedTabIndex.value == index;
+          return InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => controller.selectTab(index),
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.primary.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                _tabLabels[index],
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected ? Colors.white : AppColors.primary,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildTabContent(bool isTablet) {
+    switch (controller.selectedTabIndex.value) {
+      case 0:
+        return _buildAssignments(isTablet);
+      case 1:
+        return _buildMockExams(isTablet);
+      case 2:
+        return _buildSchoolExams(isTablet);
+      default:
+        return _buildStaffRemarks(isTablet);
+    }
+  }
+
+  Widget _tabPane({
+    required bool isTablet,
+    required bool isEmpty,
+    required String emptyMessage,
+    required List<Widget> children,
+  }) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        isTablet ? 24 : 16,
+        12,
+        isTablet ? 24 : 16,
+        0,
+      ),
+      child: Column(children: isEmpty ? [_emptyState(emptyMessage)] : children),
+    );
+  }
+
+  Widget _emptyState(String message) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.info_outline, size: 32, color: AppColors.textHint),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // Summary
   // ---------------------------------------------------------------------------
   Widget _buildSummary(bool isTablet) {
@@ -161,59 +256,121 @@ class MyPerformanceReportView
       title: 'Overall Summary',
       isTablet: isTablet,
       icon: Icons.insights_outlined,
-      trailing: _chip(controller.academicYear.value, AppColors.primary),
-      child: Column(
-        children: [
-          // Headline: combined score + batch rank
-          Row(
-            children: [
-              Expanded(
-                child: _highlightCard(
-                  label: 'Combined Score',
-                  value: controller.formatValue(s['combinedScore']),
-                  color: AppColors.primary,
-                  icon: Icons.emoji_events_outlined,
-                  isTablet: isTablet,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _highlightCard(
-                  label: 'Batch Rank',
-                  value: controller.formatValue(s['batchRank']),
-                  color: AppColors.info,
-                  icon: Icons.leaderboard_outlined,
-                  isTablet: isTablet,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _card(
-            child: Wrap(
-              spacing: isTablet ? 24 : 16,
-              runSpacing: 16,
+      trailing: _yearDropdown(),
+      child: _card(
+        child: Column(
+          children: [
+            // Headline: combined score + batch rank + assignment avg
+            Row(
               children: [
-                _metric('Assignment Avg %',
-                    controller.formatValue(s['assignmentAvgPct'], suffix: '%')),
-                _metric('Assignment CGPA',
-                    controller.formatValue(s['assignmentAvgCgpa'])),
-                _metric('Mock Avg %',
-                    controller.formatValue(s['mockAvgPct'], suffix: '%')),
-                _metric('Mock Best %',
-                    controller.formatValue(s['mockBestPct'], suffix: '%')),
-                _metric('Mock Best Rank',
-                    controller.formatValue(s['mockBestRank'])),
-                _metric('School Avg %',
-                    controller.formatValue(s['schoolAvgPct'], suffix: '%')),
-                _metric('School Best %',
-                    controller.formatValue(s['schoolBestPct'], suffix: '%')),
+                Expanded(
+                  child: _highlightCard(
+                    label: 'Combined Score',
+                    value: controller.formatValue(s['combinedScore']),
+                    color: AppColors.primary,
+                    icon: Icons.emoji_events_outlined,
+                    isTablet: isTablet,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _highlightCard(
+                    label: 'Batch Rank',
+                    value: controller.formatValue(s['batchRank']),
+                    color: AppColors.info,
+                    icon: Icons.leaderboard_outlined,
+                    isTablet: isTablet,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _highlightCard(
+                    label: 'Assignment Avg %',
+                    value: controller.formatValue(
+                      s['assignmentAvgPct'],
+                      suffix: '%',
+                    ),
+                    color: AppColors.success,
+                    icon: Icons.assignment_outlined,
+                    isTablet: isTablet,
+                  ),
+                ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            _metricsGrid(
+              isTablet: isTablet,
+              metrics: [
+                MapEntry(
+                  'Assignment CGPA',
+                  controller.formatValue(s['assignmentAvgCgpa']),
+                ),
+                MapEntry(
+                  'Mock Avg %',
+                  controller.formatValue(s['mockAvgPct'], suffix: '%'),
+                ),
+                MapEntry(
+                  'Mock Best %',
+                  controller.formatValue(s['mockBestPct'], suffix: '%'),
+                ),
+                MapEntry(
+                  'Mock Best Rank',
+                  controller.formatValue(s['mockBestRank']),
+                ),
+                MapEntry(
+                  'School Avg %',
+                  controller.formatValue(s['schoolAvgPct'], suffix: '%'),
+                ),
+                MapEntry(
+                  'School Best %',
+                  controller.formatValue(s['schoolBestPct'], suffix: '%'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  /// Lays metrics out in fixed, evenly-aligned columns (2 on phones, 4 on
+  /// tablets) instead of a Wrap, so rows stay aligned regardless of label length.
+  Widget _metricsGrid({
+    required bool isTablet,
+    required List<MapEntry<String, String>> metrics,
+  }) {
+    final columns = isTablet ? 6 : 3;
+    final rows = <Widget>[];
+
+    for (var i = 0; i < metrics.length; i += columns) {
+      final rowItems = metrics.skip(i).take(columns).toList();
+      final isLastRow = i + columns >= metrics.length;
+
+      rows.add(
+        Padding(
+          padding: EdgeInsets.only(
+            bottom: isLastRow ? 12 : 16,
+            left: 12,
+            top: 12,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var c = 0; c < columns; c++) ...[
+                if (c > 0) const SizedBox(width: 12),
+                Expanded(
+                  child: c < rowItems.length
+                      ? _metric(rowItems[c].key, rowItems[c].value)
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(children: rows);
   }
 
   Widget _highlightCard({
@@ -224,35 +381,39 @@ class MyPerformanceReportView
     required bool isTablet,
   }) {
     return Container(
-      padding: EdgeInsets.all(isTablet ? 20 : 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: isTablet ? 16 : 12,
+        vertical: isTablet ? 14 : 10,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [color, color.withOpacity(0.75)],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white70, size: isTablet ? 26 : 22),
-          const SizedBox(height: 10),
+          Icon(icon, color: Colors.white70, size: isTablet ? 18 : 16),
+          SizedBox(height: isTablet ? 8 : 6),
           Text(
             value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: isTablet ? 30 : 26,
+              fontSize: isTablet ? 18 : 16,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
           ),
-          const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.white,
-            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, color: Colors.white),
           ),
         ],
       ),
@@ -260,29 +421,27 @@ class MyPerformanceReportView
   }
 
   Widget _metric(String label, String value) {
-    return SizedBox(
-      width: 100,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+      ],
     );
   }
 
@@ -290,57 +449,56 @@ class MyPerformanceReportView
   // Staff remarks
   // ---------------------------------------------------------------------------
   Widget _buildStaffRemarks(bool isTablet) {
-    if (controller.staffRemarks.isEmpty) return const SizedBox.shrink();
-
-    return _section(
-      title: 'Staff Remarks',
+    return _tabPane(
       isTablet: isTablet,
-      icon: Icons.rate_review_outlined,
-      child: Column(
-        children: controller.staffRemarks.map((r) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _card(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    (r['remarks'] ?? '').toString(),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: AppColors.textPrimary,
-                      height: 1.4,
+      isEmpty: controller.staffRemarks.isEmpty,
+      emptyMessage: 'No staff remarks yet',
+      children: controller.staffRemarks.map((r) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  (r['remarks'] ?? '').toString(),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: AppColors.textPrimary,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.person_outline,
+                      size: 16,
+                      color: AppColors.textSecondary,
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(Icons.person_outline,
-                          size: 16, color: AppColors.textSecondary),
-                      const SizedBox(width: 4),
-                      Text(
-                        (r['staffName'] ?? 'Staff').toString(),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
+                    const SizedBox(width: 4),
+                    Text(
+                      (r['staffName'] ?? 'Staff').toString(),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
                       ),
-                      const Spacer(),
-                      Text(
-                        controller.formatDate(r['addedAt']),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textHint,
-                        ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      controller.formatDate(r['addedAt']),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textHint,
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -348,56 +506,54 @@ class MyPerformanceReportView
   // Assignments
   // ---------------------------------------------------------------------------
   Widget _buildAssignments(bool isTablet) {
-    if (controller.assignments.isEmpty) return const SizedBox.shrink();
-
-    return _section(
-      title: 'Assignments',
+    return _tabPane(
       isTablet: isTablet,
-      icon: Icons.assignment_outlined,
-      child: Column(
-        children: controller.assignments.map((a) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _card(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          (a['subjectName'] ?? '-').toString(),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
+      isEmpty: controller.assignments.isEmpty,
+      emptyMessage: 'No assignment records yet',
+      children: controller.assignments.map((a) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        (a['subjectName'] ?? '-').toString(),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                      _chip(
-                        controller.formatValue(a['percentage'], suffix: '%'),
-                        AppColors.success,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      _statCell('CGPA', controller.formatValue(a['cgpa'])),
-                      _statCell('Attempts',
-                          controller.formatValue(a['attempts'])),
-                      _statCell(
-                        'Marks',
-                        '${controller.formatValue(a['obtainedMarks'])}/${controller.formatValue(a['totalMarks'])}',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                    _chip(
+                      controller.formatValue(a['percentage'], suffix: '%'),
+                      AppColors.success,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _statCell('CGPA', controller.formatValue(a['cgpa'])),
+                    _statCell(
+                      'Attempts',
+                      controller.formatValue(a['attempts']),
+                    ),
+                    _statCell(
+                      'Marks',
+                      '${controller.formatValue(a['obtainedMarks'])}/${controller.formatValue(a['totalMarks'])}',
+                    ),
+                  ],
+                ),
+              ],
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -405,68 +561,61 @@ class MyPerformanceReportView
   // Mock exams
   // ---------------------------------------------------------------------------
   Widget _buildMockExams(bool isTablet) {
-    if (controller.mockExams.isEmpty) return const SizedBox.shrink();
-
-    return _section(
-      title: 'Mock Exams',
+    return _tabPane(
       isTablet: isTablet,
-      icon: Icons.quiz_outlined,
-      child: Column(
-        children: controller.mockExams.map((exam) {
-          final sections = List<Map<String, dynamic>>.from(
-              exam['sectionResults'] ?? []);
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _card(
-              padding: EdgeInsets.zero,
-              child: Theme(
-                data: ThemeData(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding:
-                      const EdgeInsets.symmetric(horizontal: 16),
-                  childrenPadding:
-                      const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  title: Text(
-                    (exam['examName'] ?? '-').toString(),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
+      isEmpty: controller.mockExams.isEmpty,
+      emptyMessage: 'No mock exam records yet',
+      children: controller.mockExams.map((exam) {
+        final sections = List<Map<String, dynamic>>.from(
+          exam['sectionResults'] ?? [],
+        );
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _card(
+            padding: EdgeInsets.zero,
+            child: Theme(
+              data: ThemeData(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                title: Text(
+                  (exam['examName'] ?? '-').toString(),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
                   ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Row(
-                      children: [
-                        _chip(
-                          controller.formatValue(exam['percentage'], suffix: '%'),
-                          AppColors.info,
-                        ),
-                        const SizedBox(width: 8),
-                        _chip(
-                          'Rank ${controller.formatValue(exam['rank'])}',
-                          AppColors.warning,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${controller.formatValue(exam['obtainedMarks'])}/${controller.formatValue(exam['totalMarks'])}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  children: [
-                    ...sections.map((sec) => _sectionResultRow(sec)),
-                  ],
                 ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    children: [
+                      _chip(
+                        controller.formatValue(exam['percentage'], suffix: '%'),
+                        AppColors.info,
+                      ),
+                      const SizedBox(width: 8),
+                      _chip(
+                        'Rank ${controller.formatValue(exam['rank'])}',
+                        AppColors.warning,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${controller.formatValue(exam['obtainedMarks'])}/${controller.formatValue(exam['totalMarks'])}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                children: [...sections.map((sec) => _sectionResultRow(sec))],
               ),
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -506,14 +655,23 @@ class MyPerformanceReportView
           const SizedBox(height: 8),
           Row(
             children: [
-              _pill('Correct', controller.formatValue(sec['correctCount']),
-                  AppColors.success),
+              _pill(
+                'Correct',
+                controller.formatValue(sec['correctCount']),
+                AppColors.success,
+              ),
               const SizedBox(width: 8),
-              _pill('Wrong', controller.formatValue(sec['wrongCount']),
-                  AppColors.error),
+              _pill(
+                'Wrong',
+                controller.formatValue(sec['wrongCount']),
+                AppColors.error,
+              ),
               const SizedBox(width: 8),
-              _pill('Skipped', controller.formatValue(sec['skippedCount']),
-                  AppColors.textSecondary),
+              _pill(
+                'Skipped',
+                controller.formatValue(sec['skippedCount']),
+                AppColors.textSecondary,
+              ),
             ],
           ),
         ],
@@ -525,87 +683,64 @@ class MyPerformanceReportView
   // School exams
   // ---------------------------------------------------------------------------
   Widget _buildSchoolExams(bool isTablet) {
-    return _section(
-      title: 'School Exams',
+    return _tabPane(
       isTablet: isTablet,
-      icon: Icons.school_outlined,
-      child: controller.schoolExams.isEmpty
-          ? _card(
-              child: Row(
-                children: const [
-                  Icon(Icons.info_outline,
-                      size: 20, color: AppColors.textHint),
-                  SizedBox(width: 8),
-                  Text(
-                    'No school exam records yet',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textSecondary,
-                    ),
+      isEmpty: controller.schoolExams.isEmpty,
+      emptyMessage: 'No school exam records yet',
+      children: controller.schoolExams.map((exam) {
+        final subjects = List<Map<String, dynamic>>.from(
+          exam['subjects'] ?? [],
+        );
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _card(
+            padding: EdgeInsets.zero,
+            child: Theme(
+              data: ThemeData(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                title: Text(
+                  (exam['examName'] ?? '-').toString(),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
                   ),
-                ],
-              ),
-            )
-          : Column(
-              children: controller.schoolExams.map((exam) {
-                final subjects = List<Map<String, dynamic>>.from(
-                    exam['subjects'] ?? []);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _card(
-                    padding: EdgeInsets.zero,
-                    child: Theme(
-                      data: ThemeData(dividerColor: Colors.transparent),
-                      child: ExpansionTile(
-                        tilePadding:
-                            const EdgeInsets.symmetric(horizontal: 16),
-                        childrenPadding:
-                            const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                        title: Text(
-                          (exam['examName'] ?? '-').toString(),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Row(
-                            children: [
-                              _chip(
-                                controller.formatValue(exam['percentage'],
-                                    suffix: '%'),
-                                AppColors.success,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                '${controller.formatValue(exam['obtainedMarks'])}/${controller.formatValue(exam['totalMarks'])}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                controller.formatDate(exam['examDate']),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textHint,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        children: [
-                          ...subjects.map((sub) => _schoolSubjectRow(sub)),
-                        ],
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    children: [
+                      _chip(
+                        controller.formatValue(exam['percentage'], suffix: '%'),
+                        AppColors.success,
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${controller.formatValue(exam['obtainedMarks'])}/${controller.formatValue(exam['totalMarks'])}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        controller.formatDate(exam['examDate']),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textHint,
+                        ),
+                      ),
+                    ],
                   ),
-                );
-              }).toList(),
+                ),
+                children: [...subjects.map((sub) => _schoolSubjectRow(sub))],
+              ),
             ),
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -681,6 +816,44 @@ class MyPerformanceReportView
     );
   }
 
+  Widget _yearDropdown() {
+    if (controller.academicYears.length <= 1) {
+      return _chip(controller.academicYear.value, AppColors.primary);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: controller.academicYear.value,
+          isDense: true,
+          icon: const Icon(
+            Icons.expand_more,
+            size: 18,
+            color: AppColors.primary,
+          ),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppColors.primary,
+          ),
+          dropdownColor: AppColors.background,
+          items: controller.academicYears
+              .map(
+                (year) =>
+                    DropdownMenuItem<String>(value: year, child: Text(year)),
+              )
+              .toList(),
+          onChanged: controller.onYearChanged,
+        ),
+      ),
+    );
+  }
+
   Widget _chip(String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -717,13 +890,7 @@ class MyPerformanceReportView
                 color: color,
               ),
             ),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                color: color,
-              ),
-            ),
+            Text(label, style: TextStyle(fontSize: 11, color: color)),
           ],
         ),
       ),

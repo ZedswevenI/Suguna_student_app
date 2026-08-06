@@ -80,7 +80,7 @@ class StudentHeader extends StatelessWidget {
         // Batch
         _infoColumn(
           label: AppStrings.batchCode,
-          value:  authApiService.getUserData()?['batchCode'],
+          value:  authApiService.getUserData()?['batchCode'] ?? '',
           alignEnd: true,
           isTablet: true,
         ),
