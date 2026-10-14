@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
+import 'package:suguna_student_app/core/services/mdm_service.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/component/student_header.dart';
 import 'package:suguna_student_app/modules/my_timetable/controllers/my_timetable_controller.dart';
+import 'package:suguna_student_app/modules/my_timetable/views/zoom_meeting_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MyTimetableView extends GetView<MyTimetableController> {
@@ -407,10 +409,25 @@ class MyTimetableView extends GetView<MyTimetableController> {
         Expanded(
           child: GestureDetector(
             onTap: () async {
-              final uri = Uri.parse(zoomUrl);
-              if (await canLaunchUrl(uri)) {
-                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              // Only school-managed (MDM) devices get the locked-down
+              // in-app browser; on personal/unmanaged devices, just hand
+              // off to the Zoom app or the device's own browser as usual.
+              final isManaged = await MdmService.isManaged();
+              if (!isManaged) {
+                final uri = Uri.parse(zoomUrl);
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+                return;
               }
+
+              if (!context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ZoomMeetingPage(zoomUrl: zoomUrl),
+                ),
+              );
             },
             child: Row(
               children: [

@@ -10,7 +10,7 @@ import '../../../core/services/auth_api_service.dart';
 
 class LoginController extends GetxController {
   final usernameController = TextEditingController(
-    text: kDebugMode ? '1110642680062' : '',
+    text: kDebugMode ? '9062662590004' : '',
   );
   // 1154642680002
   final passwordController = TextEditingController();

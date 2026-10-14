@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:managed_configurations/managed_configurations.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/routes/app_routes.dart';
 import 'package:suguna_student_app/core/services/app_snackbar.dart';
 import 'package:suguna_student_app/core/services/auth_api_service.dart';
+import 'package:suguna_student_app/core/services/mdm_service.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/services/service_locator.dart';
 import 'package:suguna_student_app/core/services/profile_api_service.dart';
@@ -27,13 +27,7 @@ class HomeController extends GetxController {
   }
 
   Future<void> _checkMdmConfig() async {
-    try {
-      final config = await ManagedConfigurations().getManagedConfigurations;
-      final studentId = config?['enrollmentNumber']?.toString();
-      isMdmManaged.value = studentId != null && studentId.isNotEmpty;
-    } catch (_) {
-      isMdmManaged.value = false;
-    }
+    isMdmManaged.value = await MdmService.isManaged();
   }
 
   Future<void> fetchProfile() async {

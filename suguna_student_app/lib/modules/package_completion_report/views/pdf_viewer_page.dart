@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -26,6 +27,8 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   String _localPath = '';
   bool _isDownloading = true;
   String? _errorMessage;
+  PDFViewController? _pdfController;
+  double? _sliderValue; // non-null while the user is dragging the slider
 
   @override
   void initState() {
@@ -124,51 +127,145 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
     }
 
     // ── PDF Viewer ───────────────────────────────────────────────
-    return Stack(
+    return Column(
       children: [
-        PDFView(
-          filePath: _localPath,
-          enableSwipe: true,
-          swipeHorizontal: true,
-          pageSnap: true,
-          pageFling: true,
-          autoSpacing: false,
-          onRender: (pages) {
-            setState(() => _totalPages = pages ?? 0);
-          },
-          onPageChanged: (page, _) {
-            setState(() => _currentPage = page ?? 0);
-          },
-          onError: (error) {
-            setState(() => _errorMessage = error.toString());
-          },
+        Expanded(
+          child: PDFView(
+            filePath: _localPath,
+            enableSwipe: true,
+            swipeHorizontal: true,
+            pageSnap: true,
+            pageFling: true,
+            autoSpacing: false,
+            onViewCreated: (controller) => _pdfController = controller,
+            onRender: (pages) {
+              setState(() => _totalPages = pages ?? 0);
+            },
+            onPageChanged: (page, _) {
+              setState(() => _currentPage = page ?? 0);
+            },
+            onError: (error) {
+              setState(() => _errorMessage = error.toString());
+            },
+          ),
         ),
-        _buildPageCounter(),
+        _buildPageNavigator(),
       ],
     );
   }
 
-  Widget _buildPageCounter() {
+  Future<void> _goToPage(int page) async {
+    if (_pdfController == null || _totalPages == 0) return;
+    final target = page.clamp(0, _totalPages - 1);
+    await _pdfController!.setPage(target);
+    setState(() => _currentPage = target);
+  }
+
+  Future<void> _showGoToPageDialog() async {
+    final controller = TextEditingController();
+    final page = await showDialog<int>(
+      context: context,
+      builder: (ctx) {
+        void submit() {
+          final value = int.tryParse(controller.text.trim());
+          if (value != null && value >= 1 && value <= _totalPages) {
+            Navigator.pop(ctx, value);
+          }
+        }
+
+        return AlertDialog(
+          title: const Text('Go to page'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(hintText: '1 - $_totalPages'),
+            onSubmitted: (_) => submit(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            TextButton(onPressed: submit, child: const Text('Go')),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (page != null) _goToPage(page - 1);
+  }
+
+  Widget _buildPageNavigator() {
     if (_totalPages == 0) return const SizedBox.shrink();
 
-    return Positioned(
-      bottom: 20,
-      left: 0,
-      right: 0,
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.6),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            '${_currentPage + 1} / $_totalPages',
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
+    final displayPage = (_sliderValue ?? _currentPage.toDouble()).round();
+
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 6,
+              offset: const Offset(0, -2),
             ),
-          ),
+          ],
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.chevron_left),
+              onPressed:
+                  _currentPage > 0 ? () => _goToPage(_currentPage - 1) : null,
+            ),
+            Expanded(
+              child: _totalPages > 1
+                  ? Slider(
+                      min: 0,
+                      max: (_totalPages - 1).toDouble(),
+                      divisions: _totalPages - 1,
+                      value: displayPage.toDouble(),
+                      label: '${displayPage + 1}',
+                      onChanged: (v) => setState(() => _sliderValue = v),
+                      onChangeEnd: (v) {
+                        setState(() => _sliderValue = null);
+                        _goToPage(v.round());
+                      },
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            IconButton(
+              icon: const Icon(Icons.chevron_right),
+              onPressed: _currentPage < _totalPages - 1
+                  ? () => _goToPage(_currentPage + 1)
+                  : null,
+            ),
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: _showGoToPageDialog,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${displayPage + 1} / $_totalPages',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
         ),
       ),
     );
