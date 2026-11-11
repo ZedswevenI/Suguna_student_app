@@ -4,6 +4,7 @@ import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
 import 'package:suguna_student_app/core/widgets/app_app_bar.dart';
+import 'package:suguna_student_app/core/widgets/app_keyboard.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/component/student_header.dart';
 import 'package:suguna_student_app/modules/support/controllers/support_controller.dart';
@@ -203,20 +204,44 @@ class SupportView extends GetView<SupportController> {
     );
   }
 
+  /// Tapping the box opens the in-app keyboard dialog for that field — the
+  /// OS keyboard is never used.
   Widget _textField({
     required String label,
     required TextEditingController controller,
     int maxLines = 1,
   }) {
-    return TextField(
-      controller: controller,
-      maxLines: maxLines,
-      decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ),
-      ),
+        Builder(
+          builder: (ctx) => KeyboardInputBox(
+            controller: controller,
+            hint: label,
+            maxLines: maxLines,
+            fontSize: 15,
+            onTap: () => showKeyboardInputDialog(
+              ctx,
+              title: label,
+              controller: controller,
+              hint: label,
+              allowSpace: true,
+              maxLines: maxLines,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -442,14 +467,23 @@ class SupportView extends GetView<SupportController> {
               color: Colors.black54,
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: reasonController,
-              maxLines: 3,
-              decoration: InputDecoration(
-                hintText: "Enter reason...",
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+            SizedBox(
+              width: 560,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  KeyboardInputBox(
+                    controller: reasonController,
+                    hint: "Enter reason...",
+                    maxLines: 3,
+                    fontSize: 15,
+                  ),
+                  const SizedBox(height: 12),
+                  AppKeyboard(
+                    allowSpace: true,
+                    onKey: (k) => applyKeyboardKey(reasonController, k),
+                  ),
+                ],
               ),
             ),
           ],

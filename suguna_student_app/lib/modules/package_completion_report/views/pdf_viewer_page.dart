@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:suguna_student_app/core/widgets/app_keyboard.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:http/http.dart' as http;
@@ -29,11 +30,35 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   String? _errorMessage;
   PDFViewController? _pdfController;
   double? _sliderValue; // non-null while the user is dragging the slider
+  bool _isPortrait = false;
 
   @override
   void initState() {
     super.initState();
     _downloadPdf();
+  }
+
+  @override
+  void dispose() {
+    // Restore the app-wide landscape lock set in main.dart.
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    super.dispose();
+  }
+
+  Future<void> _toggleOrientation() async {
+    final toPortrait = !_isPortrait;
+    await SystemChrome.setPreferredOrientations(
+      toPortrait
+          ? [DeviceOrientation.portraitUp]
+          : [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+            ],
+    );
+    setState(() => _isPortrait = toPortrait);
   }
 
   Future<void> _downloadPdf() async {
@@ -76,6 +101,15 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
       appBar: AppBar(
         title: Text(widget.title),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: Icon(_isPortrait
+                ? Icons.stay_current_landscape
+                : Icons.stay_current_portrait),
+            tooltip: _isPortrait ? 'Landscape' : 'Portrait',
+            onPressed: _toggleOrientation,
+          ),
+        ],
       ),
       body: _buildBody(),
     );
@@ -137,6 +171,7 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
             pageSnap: true,
             pageFling: true,
             autoSpacing: false,
+            defaultPage: _currentPage,
             onViewCreated: (controller) => _pdfController = controller,
             onRender: (pages) {
               setState(() => _totalPages = pages ?? 0);
@@ -175,13 +210,25 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
 
         return AlertDialog(
           title: const Text('Go to page'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(hintText: '1 - $_totalPages'),
-            onSubmitted: (_) => submit(),
+          content: SizedBox(
+            width: 320,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                KeyboardInputBox(
+                  controller: controller,
+                  hint: '1 - $_totalPages',
+                  fontSize: 18,
+                ),
+                const SizedBox(height: 12),
+                AppKeyboard(
+                  layout: AppKeyboardLayout.digits,
+                  keyWidth: 64,
+                  keyHeight: 48,
+                  onKey: (k) => applyKeyboardKey(controller, k, maxLength: 5),
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(

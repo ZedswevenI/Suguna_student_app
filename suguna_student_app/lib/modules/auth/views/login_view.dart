@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:suguna_student_app/core/resources/app_strings.dart';
 import 'package:suguna_student_app/core/theme/app_colors.dart';
 import 'package:suguna_student_app/core/utils/responsive_helper.dart';
+import 'package:suguna_student_app/core/widgets/app_keyboard.dart';
 import 'package:suguna_student_app/core/widgets/app_text.dart';
 import 'package:suguna_student_app/modules/auth/controllers/login_controller.dart';
 
@@ -72,26 +73,32 @@ class LoginView extends GetView<LoginController> {
                 color: Colors.grey,
               ),
               const SizedBox(height: 48),
-              // Username Field
-              TextFormField(
-                controller: controller.usernameController,
-                decoration: InputDecoration(
-                  labelText: AppStrings.username,
-                  hintText: AppStrings.enterUsername,
-                  prefixIcon: const Icon(Icons.person),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+              // Username — entered on the in-app keypad below; no
+              // TextField, so the OS keyboard never opens.
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 8),
+                child: Text(
+                  AppStrings.username,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
                   ),
-                  filled: true,
-                  fillColor: Colors.grey[50],
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return AppStrings.enterUsernameError;
-                  }
-                  return null;
-                },
-                textInputAction: TextInputAction.next,
+              ),
+              KeyboardInputBox(
+                controller: controller.usernameController,
+                hint: AppStrings.enterUsername,
+                icon: Icons.person,
+                fontSize: 18,
+              ),
+              const SizedBox(height: 16),
+              AppKeyboard(
+                layout: AppKeyboardLayout.digits,
+                keyWidth: 64,
+                keyHeight: 48,
+                onKey: (k) =>
+                    applyKeyboardKey(controller.usernameController, k),
               ),
               // const SizedBox(height: 20),
               // // Password Field
@@ -131,12 +138,15 @@ class LoginView extends GetView<LoginController> {
               //   ),
               // ),
               const SizedBox(height: 32),
-              // Login Button
-              Obx(
+              // Login Button (disabled until a username is entered)
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller.usernameController,
+                builder: (context, _, __) => Obx(
                 () => SizedBox(
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: controller.isLoading.value
+                    onPressed: controller.isLoading.value ||
+                            controller.usernameController.text.trim().isEmpty
                         ? null
                         : () => controller.login(context),
                     style: ElevatedButton.styleFrom(
@@ -166,6 +176,7 @@ class LoginView extends GetView<LoginController> {
                             color: Colors.white,
                           ),
                   ),
+                ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -242,31 +253,32 @@ class LoginView extends GetView<LoginController> {
                   fontSize: 18,
                 ),
                 const SizedBox(height: 56),
-                // Username Field
-                TextFormField(
-                  controller: controller.usernameController,
-                  style: const TextStyle(fontSize: 18),
-                  decoration: InputDecoration(
-                    labelText: AppStrings.username,
-                    hintText: AppStrings.enterUsername,
-                    prefixIcon: const Icon(Icons.person, size: 28),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey[50],
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 20,
+                // Username — entered on the in-app keypad below; no
+                // TextField, so the OS keyboard never opens.
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 8),
+                  child: Text(
+                    AppStrings.username,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return AppStrings.enterUsernameError;
-                    }
-                    return null;
-                  },
-                  textInputAction: TextInputAction.next,
+                ),
+                KeyboardInputBox(
+                  controller: controller.usernameController,
+                  hint: AppStrings.enterUsername,
+                  icon: Icons.person,
+                  fontSize: 20,
+                ),
+                const SizedBox(height: 16),
+                AppKeyboard(
+                  layout: AppKeyboardLayout.digits,
+                  keyWidth: 72,
+                  keyHeight: 52,
+                  onKey: (k) =>
+                      applyKeyboardKey(controller.usernameController, k),
                 ),
                 // const SizedBox(height: 24),
                 // // Password Field
@@ -312,12 +324,15 @@ class LoginView extends GetView<LoginController> {
                 //   ),
                 // ),
                 const SizedBox(height: 40),
-                // Login Button
-                Obx(
+                // Login Button (disabled until a username is entered)
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: controller.usernameController,
+                  builder: (context, _, __) => Obx(
                   () => SizedBox(
                     height: 60,
                     child: ElevatedButton(
-                      onPressed: controller.isLoading.value
+                      onPressed: controller.isLoading.value ||
+                              controller.usernameController.text.trim().isEmpty
                           ? null
                           : () => controller.login(context),
                       style: ElevatedButton.styleFrom(
@@ -347,6 +362,7 @@ class LoginView extends GetView<LoginController> {
                               color: Colors.white,
                             ),
                     ),
+                  ),
                   ),
                 ),
                 const SizedBox(height: 20),
