@@ -7,6 +7,7 @@ import 'package:suguna_student_app/core/routes/app_routes.dart';
 
 import '../../../core/services/app_snackbar.dart';
 import '../../../core/services/auth_api_service.dart';
+import '../../../core/services/tablet_owner.dart';
 
 class LoginController extends GetxController {
   final usernameController = TextEditingController(
@@ -48,6 +49,14 @@ class LoginController extends GetxController {
         isLoading.value = false;
         return false;
       }
+      final owner = await tabletOwner();
+      if (owner != null && owner != username) {
+        AppSnackbar.show(
+          'This tablet belongs to another student.',
+          type: SnackType.error,
+        );
+        return false;
+      }
       final response = await authApiService.login(username: username);
       // Navigate to home page
       if (response['status'] == true) {
@@ -56,17 +65,11 @@ class LoginController extends GetxController {
         loginSuccess.value = true;
         return true;
       } else {
-        // Fallback: try to get router from Get
-        try {
-          final router = Get.find<GoRouter>();
-          router.go(AppRoutes.home);
-          Get.snackbar(AppStrings.success, AppStrings.loginSuccessful);
-          loginSuccess.value = true;
-          return true;
-        } catch (e) {
-          Get.snackbar(AppStrings.error, 'Navigation failed');
-          return false;
-        }
+        AppSnackbar.show(
+          response['message']?.toString() ?? 'Login failed',
+          type: SnackType.error,
+        );
+        return false;
       }
     } catch (e) {
       AppSnackbar.show(e.toString(), type: SnackType.error);
