@@ -9,6 +9,14 @@ class AuthApiService extends ApiService {
   static const String _tokenKey = 'auth_token';
   static const String _userDataKey = 'user_data';
   static const String _loginResponseKey = 'login_response';
+  static const String _managedStudentKey = 'managed_student';
+
+  /// The student the MDM signed in here, or null.
+  String? get managedStudent => _storage.read<String>(_managedStudentKey);
+
+  Future<void> rememberManagedStudent(String studentId) =>
+      _storage.write(_managedStudentKey, studentId);
+
   Future<Map<String, dynamic>> login({
     required String username,
   }) async {
@@ -77,6 +85,7 @@ class AuthApiService extends ApiService {
     await _storage.remove(_tokenKey);
     await _storage.remove(_userDataKey);
     await _storage.remove(_loginResponseKey);
+    await _storage.remove(_managedStudentKey);
   }
 }
 

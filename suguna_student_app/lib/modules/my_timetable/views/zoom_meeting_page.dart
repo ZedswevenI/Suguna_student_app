@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Loads a Zoom join link inside an in-app WebView so students don't have to
-/// leave the app / open the Zoom app. Falls back to an external browser via
-/// the app bar action, since Zoom's web client can be unreliable over
-/// WebRTC inside an embedded WebView on some devices.
+/// leave the app / open the Zoom app. Only used on school-managed tablets, so
+/// it stays on Zoom's own pages and offers no way to a browser.
 class ZoomMeetingPage extends StatefulWidget {
   final String zoomUrl;
   final String title;
@@ -18,6 +16,14 @@ class ZoomMeetingPage extends StatefulWidget {
 
   @override
   State<ZoomMeetingPage> createState() => _ZoomMeetingPageState();
+}
+
+/// True for Zoom's own pages. Compared as a whole name or a real subdomain:
+/// "zoom.us.example.com" and "myzoom.us" are not Zoom.
+bool isZoomAddress(Uri? uri) {
+  final host = uri?.host.toLowerCase() ?? '';
+  return uri?.scheme == 'https' &&
+      ['zoom.us', 'zoom.com'].any((d) => host == d || host.endsWith('.$d'));
 }
 
 class _ZoomMeetingPageState extends State<ZoomMeetingPage> {
@@ -58,7 +64,6 @@ class _ZoomMeetingPageState extends State<ZoomMeetingPage> {
               onNavigationRequest: (request) {
                 final uri = Uri.tryParse(request.url);
                 final scheme = uri?.scheme;
-                final host = uri?.host ?? '';
 
                 // Zoom's join page tries to hand off to the native app via a
                 // custom scheme (e.g. zoommtg://) before falling back to its
@@ -68,16 +73,12 @@ class _ZoomMeetingPageState extends State<ZoomMeetingPage> {
                 // fallback take over.
                 final isNonWebScheme = scheme != 'http' && scheme != 'https';
 
-                // The "Open" / "Install" banner Zoom shows for its native app
-                // links straight to the Play Store / App Store listing. We
-                // want students to stay inside this in-app browser, so that
-                // navigation is blocked too instead of taking over the page.
-                final isAppStoreLink =
-                    host.contains('play.google.com') ||
-                    host.contains('apps.apple.com') ||
-                    host.contains('itunes.apple.com');
+                // Zoom's pages link to app stores, help pages, social media
+                // and search engines. Following one would turn this page into
+                // an open web browser, so only Zoom itself may be opened.
+                final leavesZoom = request.isMainFrame && !isZoomAddress(uri);
 
-                if (isNonWebScheme || isAppStoreLink) {
+                if (isNonWebScheme || leavesZoom) {
                   debugPrint('[ZoomMeetingPage] blocked navigation: ${request.url}');
                   return NavigationDecision.prevent;
                 }
@@ -98,15 +99,26 @@ class _ZoomMeetingPageState extends State<ZoomMeetingPage> {
                 });
               },
             ),
-          )
-          ..loadRequest(Uri.parse(widget.zoomUrl));
+          );
+    _load();
   }
 
-  Future<void> _openExternally() async {
-    final uri = Uri.parse(widget.zoomUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+  void _load() {
+    final uri = Uri.tryParse(widget.zoomUrl.trim());
+    if (!isZoomAddress(uri)) {
+      _isLoading = false;
+      _errorMessage = 'This is not a Zoom link. Please tell your teacher.';
+      return;
     }
+    _controller.loadRequest(uri!);
+  }
+
+  void _retry() {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+      _load();
+    });
   }
 
   @override
@@ -115,13 +127,6 @@ class _ZoomMeetingPageState extends State<ZoomMeetingPage> {
       appBar: AppBar(
         title: Text(widget.title),
         centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.open_in_browser),
-            tooltip: 'Open in browser',
-            onPressed: _openExternally,
-          ),
-        ],
       ),
       body: Stack(
         children: [
@@ -151,9 +156,9 @@ class _ZoomMeetingPageState extends State<ZoomMeetingPage> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: _openExternally,
-                icon: const Icon(Icons.open_in_new),
-                label: const Text('Open in Browser Instead'),
+                onPressed: _retry,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Try again'),
               ),
             ],
           ),
